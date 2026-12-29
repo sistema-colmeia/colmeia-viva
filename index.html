@@ -496,6 +496,11 @@
       .painel .lista-sala li { display: flex; align-items: center; gap: 8px; font-size: 0.95rem; }
       .painel .lista-sala .tarefa { display: block; font-size: 0.8rem; color: var(--texto-fraco); }
       #btn-som .icone-som { font-size: 1rem; line-height: 1; }
+      /* som ligado mas ainda mudo (esperando gesto ou a rede liberar o
+         arquivo): o botão pulsa em vez de fingir que já está tocando */
+      #btn-som.aguardando, #btn-som-fixo.aguardando { animation: pulso-som 1.5s ease-in-out infinite; border-color: var(--mel); }
+      @keyframes pulso-som { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 196, 0, 0); } 50% { box-shadow: 0 0 0 6px rgba(255, 196, 0, 0.28); } }
+      @media (prefers-reduced-motion: reduce) { #btn-som.aguardando, #btn-som-fixo.aguardando { animation: none; } }
       body.modo-live #btn-som-fixo { display: inline-flex; }
       #btn-som-fixo {
         display: none; position: fixed; right: 12px; bottom: calc(64px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); z-index: 85;
@@ -2146,12 +2151,20 @@
       /* =====================================================================
          SOM — playlist de jazz suave (5 faixas em sequência, sem fim):
          quando uma faixa acaba, a próxima começa sozinha; no fim da
-         quinta, volta pra primeira. A página JÁ NASCE com a música LIGADA:
-         tenta tocar sozinha na abertura e, se o navegador bloquear o som
-         automático, o PRIMEIRO toque/clique em qualquer lugar da página
-         inicia a playlist — sem precisar achar o botão de som. O botão
-         de som é o interruptor: tocando, ele DESLIGA; desligado, ele
-         liga de volta. Se o visitante desligar, gesto nenhum religa.
+         quinta, volta pra primeira. A página JÁ NASCE com a música LIGADA
+         (intenção padrão de TODA visita — nenhum estado de som é lido de
+         armazenamento, então quem já visitou antes nunca herda um
+         "desligado" residual). O início é PERSISTENTE: enquanto a música
+         ainda não tocou de verdade, TODO gesto do visitante (toque ou
+         clique em qualquer lugar) e todo sinal de "pode tocar" do
+         elemento de áudio (canplay/canplaythrough) tentam de novo — uma
+         rejeição de play() (rede lenta, arquivo ainda carregando,
+         autoplay bloqueado) NÃO encerra as tentativas. Só o evento
+         'playing' do elemento confirma que está tocando e desarma.
+         O botão mostra o estado REAL do elemento: tocando de verdade
+         ("Desligar som"), ligado mas ainda mudo ("Toque para ouvir",
+         pulsante) ou desligado ("Ligar som"). Se o visitante desligar
+         no botão, nenhum gesto nem evento religa.
          ===================================================================== */
       const JAZZ_BASE = "https://sistema-colmeia.github.io/colmeia-viva/";
       const JAZZ_PLAYLIST = ["jazz-1.mp3", "jazz-2.mp3", "jazz-3.mp3", "jazz-4.mp3", "jazz-5.mp3"];
@@ -2163,47 +2176,74 @@
         jazz.src = JAZZ_BASE + JAZZ_PLAYLIST[jazzFaixa];
       }
       carregarFaixa(0);
+      const btnSom = document.getElementById("btn-som");
+      const btnSomFixo = document.getElementById("btn-som-fixo");
+      /* intenção padrão de toda visita: música LIGADA desde a abertura */
+      let somLigado = true;
+      /* uma vez que o visitante desliga no botão, nada religa sozinho */
+      let visitanteDesligou = false;
+      /* estado REAL do elemento de áudio: só vira true no evento 'playing' */
+      let jazzTocando = false;
+      /* "quer tocar" armado: enquanto true, gestos e canplay tentam de
+         novo; desarma somente quando o 'playing' confirma que tocou */
+      let querTocar = true;
+      let jazzErrosSeguidos = 0;
       jazz.addEventListener("ended", function () {
         carregarFaixa(jazzFaixa + 1);
-        if (somLigado) { const p = jazz.play(); if (p && p.catch) p.catch(function () {}); }
+        querTocar = somLigado && !visitanteDesligou;
+        tentarTocar();
       });
-      let jazzErrosSeguidos = 0;
-      jazz.addEventListener("playing", function () { jazzErrosSeguidos = 0; });
+      jazz.addEventListener("playing", function () {
+        jazzErrosSeguidos = 0;
+        jazzTocando = true;
+        querTocar = false; /* tocou de verdade: desarma as tentativas */
+        refletirSom();
+      });
+      jazz.addEventListener("pause", function () {
+        jazzTocando = false;
+        refletirSom();
+      });
+      /* o arquivo ficou pronto pra tocar (rede lenta, preload): tenta de novo */
+      jazz.addEventListener("canplay", tentarTocar);
+      jazz.addEventListener("canplaythrough", tentarTocar);
       jazz.addEventListener("error", function () {
         /* faixa indisponível: pula pra próxima; se todas falharem, para em vez de girar pra sempre */
         jazzErrosSeguidos++;
         if (somLigado && jazzErrosSeguidos <= JAZZ_PLAYLIST.length) {
           carregarFaixa(jazzFaixa + 1);
-          const p = jazz.play(); if (p && p.catch) p.catch(function () {});
+          querTocar = true;
+          tentarTocar();
         }
       }, true);
-      const btnSom = document.getElementById("btn-som");
-      const btnSomFixo = document.getElementById("btn-som-fixo");
-      /* estado padrão: música LIGADA (é a intenção da página desde a abertura) */
-      let somLigado = true;
-      /* uma vez que o visitante desliga no botão, nenhum gesto religa sozinho */
-      let visitanteDesligou = false;
-      /* o gesto-inicial (primeiro toque em qualquer lugar) só vale uma vez */
-      let primeiroGestoUsado = false;
+      /* o botão reflete o estado REAL do elemento, não só a intenção:
+         ligado e tocando → "Desligar som"; ligado mas ainda mudo →
+         "Toque para ouvir" (pulsante, classe .aguardando); desligado →
+         "Ligar som". Nunca mostra "ligado" firme enquanto está mudo. */
       function refletirSom() {
+        const aguardando = somLigado && !jazzTocando;
+        const rotulo = !somLigado ? "Ligar o jazz de fundo" : (jazzTocando ? "Desligar o jazz de fundo" : "Toque para ouvir o jazz");
         btnSom.setAttribute("aria-pressed", somLigado ? "true" : "false");
         btnSom.classList.toggle("ativo", somLigado);
-        btnSom.setAttribute("aria-label", somLigado ? "Desligar o jazz de fundo" : "Ligar o jazz de fundo");
+        btnSom.classList.toggle("aguardando", aguardando);
+        btnSom.setAttribute("aria-label", rotulo);
         const iconeSom = btnSom.querySelector(".icone-som");
         if (iconeSom) iconeSom.textContent = somLigado ? "♪" : "—";
-        /* o texto ao lado do ícone diz a ação do clique: desligar ou ligar */
+        /* o texto ao lado do ícone diz a ação/estado: desligar, ligar ou tocar para ouvir */
         for (let i = 0; i < btnSom.childNodes.length; i++) {
-          if (btnSom.childNodes[i].nodeType === 3) btnSom.childNodes[i].textContent = somLigado ? " Desligar som" : " Ligar som";
+          if (btnSom.childNodes[i].nodeType === 3) btnSom.childNodes[i].textContent = !somLigado ? " Ligar som" : (jazzTocando ? " Desligar som" : " Toque para ouvir");
         }
         btnSomFixo.textContent = somLigado ? "♪" : "—";
-        btnSomFixo.setAttribute("aria-label", somLigado ? "Desligar o jazz de fundo" : "Ligar o jazz de fundo");
+        btnSomFixo.classList.toggle("aguardando", aguardando);
+        btnSomFixo.setAttribute("aria-label", rotulo);
         btnSomFixo.style.opacity = somLigado ? "1" : "0.65";
       }
-      /* tenta tocar respeitando a intenção atual; se o navegador bloquear
-         (autoplay sem gesto), a intenção continua LIGADA e o primeiro
-         gesto do visitante completa o início — nunca desliga sozinho. */
+      /* tenta tocar respeitando a intenção; a rejeição do play() é
+         engolida SEM desarmar o "quer tocar": o próximo gesto do
+         visitante ou o próximo canplay tenta de novo, até o evento
+         'playing' confirmar que a música está tocando de verdade. */
       function tentarTocar() {
-        if (!somLigado || visitanteDesligou) return;
+        if (!somLigado || visitanteDesligou || !querTocar) return;
+        if (!jazz.paused) return;
         try {
           const p = jazz.play();
           if (p && p.catch) p.catch(function () {});
@@ -2211,17 +2251,17 @@
       }
       function alternarSom() {
         if (somLigado) {
-          jazz.pause();
           somLigado = false;
           visitanteDesligou = true; /* escolha respeitada: gesto nenhum religa */
+          querTocar = false;
+          jazz.pause();
           refletirSom();
         } else {
           somLigado = true;
+          visitanteDesligou = false;
+          querTocar = true;
           refletirSom();
-          try {
-            const p = jazz.play();
-            if (p && p.catch) p.catch(function () {});
-          } catch (e) {}
+          tentarTocar();
         }
       }
       btnSom.addEventListener("click", alternarSom);
@@ -2229,24 +2269,23 @@
       refletirSom();
       /* 1) tentativa automática já na abertura da página */
       tentarTocar();
-      /* 2) se o navegador bloqueou, o PRIMEIRO gesto em qualquer lugar
-         da página inicia a música (uma vez só, e nunca se já desligou).
+      /* 2) PERSISTENTE: TODO gesto do visitante em qualquer lugar da
+         página tenta de novo enquanto a música não estiver tocando —
+         sem limite de uma vez (se o primeiro gesto gastar a tentativa
+         num play() rejeitado, o próximo gesto tenta outra vez).
          Toque no próprio botão de som não passa por aqui: quem decide
-         ali é o botão (desligar). */
-      function primeiroGesto(ev) {
-        if (primeiroGestoUsado) return;
-        primeiroGestoUsado = true;
-        document.removeEventListener("pointerdown", primeiroGesto, true);
-        document.removeEventListener("click", primeiroGesto, true);
+         ali é o botão (ligar/desligar). */
+      function gestoDoVisitante(ev) {
+        if (!querTocar) return;
         if (ev && ev.target && ev.target.closest && ev.target.closest("#btn-som, #btn-som-fixo")) return;
         tentarTocar();
       }
-      document.addEventListener("pointerdown", primeiroGesto, true);
-      document.addEventListener("click", primeiroGesto, true);
+      document.addEventListener("pointerdown", gestoDoVisitante, true);
+      document.addEventListener("click", gestoDoVisitante, true);
       /* Modo Live segue a mesma regra: entrou com a música ligada e o
          visitante nunca desligou, garante o jazz tocando lá também. */
       document.getElementById("btn-live").addEventListener("click", function () {
-        if (somLigado && !visitanteDesligou) tentarTocar();
+        if (somLigado && !visitanteDesligou && jazz.paused) { querTocar = true; tentarTocar(); }
       });
 
       /* =====================================================================
