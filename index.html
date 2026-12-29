@@ -437,6 +437,58 @@
       }
       body.modo-live #sair-live { display: block; }
 
+      /* ---------- interatividade, anti-lag e som (rodada ao vivo) ---------- */
+      .sala { cursor: pointer; }
+      .sala:hover { border-color: var(--mel); }
+      .sala.focada { border-color: var(--mel); box-shadow: inset 0 0 0 4px rgba(0,0,0,0.18), 0 0 0 3px rgba(255,196,0,0.45); }
+      .aviso { width: 100%; text-align: left; font-family: inherit; cursor: pointer; border: none; }
+      .aviso:hover { filter: brightness(1.04); }
+      .aviso .leia { display: block; margin-top: 4px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #8a6d00; }
+      #selo-leve {
+        display: none; position: absolute; top: 10px; left: 10px; z-index: 70;
+        background: rgba(10,8,4,0.82); border: 1px solid rgba(255,255,255,0.18); color: #ffe9a8;
+        padding: 6px 11px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em;
+        pointer-events: none;
+      }
+      #selo-leve.visivel { display: inline-flex; }
+      #legenda-tour {
+        display: none; position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); z-index: 75;
+        width: min(92%, 560px); background: rgba(12,10,5,0.92); border: 1px solid var(--linha-forte);
+        border-radius: 14px; padding: 12px 14px; color: var(--texto);
+      }
+      #legenda-tour.visivel { display: block; }
+      #legenda-tour .tour-titulo { font-weight: 700; color: var(--mel); font-size: 1rem; margin-bottom: 3px; }
+      #legenda-tour .tour-texto { font-size: 0.9rem; line-height: 1.45; color: var(--texto-suave); }
+      #legenda-tour .tour-botoes { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+      #legenda-tour button, .painel .acao {
+        min-height: 2.4rem; padding: 0 14px; border-radius: 9px; cursor: pointer;
+        background: #2a2517; color: var(--texto); border: 1px solid var(--linha-forte);
+        font-family: inherit; font-size: 0.88rem; font-weight: 600;
+      }
+      #legenda-tour button:hover, .painel .acao:hover { border-color: var(--mel); color: var(--mel); }
+      .painel .acoes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+      .painel .lista-sala { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+      .painel .lista-sala li { display: flex; align-items: center; gap: 8px; font-size: 0.95rem; }
+      .painel .lista-sala .tarefa { display: block; font-size: 0.8rem; color: var(--texto-fraco); }
+      #btn-som .icone-som { font-size: 1rem; line-height: 1; }
+      body.modo-live #btn-som-fixo { display: inline-flex; }
+      #btn-som-fixo {
+        display: none; position: fixed; right: 12px; bottom: calc(64px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px))); z-index: 85;
+        width: 2.9rem; height: 2.9rem; border-radius: 50%; align-items: center; justify-content: center;
+        background: rgba(20,17,10,0.9); color: var(--texto); border: 1px solid var(--linha-forte); cursor: pointer; font-size: 1.15rem;
+      }
+      /* MODO LEVE: sem filtros/sombras pesadas, sem nuvens, micro-movimento contido */
+      body.modo-leve .nuvem { animation: none; display: none; }
+      body.modo-leve .abelha-movel svg, body.modo-leve #mills svg { filter: none; }
+      body.modo-leve .prop svg { filter: none; }
+      body.modo-leve .sala { box-shadow: inset 0 0 0 2px rgba(0,0,0,0.18); }
+      body.modo-leve .ponto { box-shadow: 0 0 0 2px rgba(0,0,0,0.35); }
+      body.modo-leve #cena[data-periodo="noite"] .luminaria { box-shadow: 0 0 10px 4px rgba(255,196,0,0.35); }
+      body.anim-pausado .nuvem, body.anim-pausado .abelha-movel svg, body.anim-pausado #mills svg, body.anim-pausado .ticker-trilha { animation-play-state: paused; }
+      /* movimento das abelhinhas e do Mills só por transform (GPU) */
+      .abelha-movel { left: 0; top: 0; will-change: transform; transition-property: transform; }
+      #mills { left: 0; top: 0; will-change: transform; transition-property: transform; }
+
       @media (prefers-reduced-motion: reduce) {
         .nuvem, #mills svg { animation: none; }
         #mills { transition: none; }
@@ -450,7 +502,7 @@
   <body>
     <div class="pagina">
       <div class="intro">
-        <p><strong>O escritório da Colmeia, visto de cima — e ao vivo.</strong> As abelhinhas trabalham, passeiam entre as salas e mostram o que estão fazendo. Toque numa abelhinha para ver a ficha dela.</p>
+        <p><strong>O escritório da Colmeia, visto de cima — e ao vivo.</strong> As abelhinhas trabalham, passeiam entre as salas e mostram o que estão fazendo. Toque numa <strong>sala</strong> para aproximar e conhecer, numa <strong>abelhinha</strong> para ver a ficha e segui-la, ou faça a <strong>Visita guiada</strong>.</p>
         <p class="dica">No celular: arraste para passear pelo escritório e use o zoom. Para transmitir, use o Modo Live.</p>
       </div>
 
@@ -470,6 +522,19 @@
             <button type="button" id="zoom-caber">Caber na tela</button>
           </div>
           <div class="grupo-controle">
+            <button type="button" id="btn-tour">Visita guiada</button>
+          </div>
+          <div class="grupo-controle" aria-label="Luz do escritório">
+            <span class="rotulo">Luz</span>
+            <button type="button" id="btn-luz" aria-label="Alternar luz entre automática, dia e noite">Automática</button>
+          </div>
+          <div class="grupo-controle">
+            <button type="button" id="btn-leve" aria-pressed="false">Modo leve</button>
+          </div>
+          <div class="grupo-controle">
+            <button type="button" id="btn-som" aria-pressed="false" aria-label="Ligar ou desligar o jazz de fundo"><span class="icone-som" aria-hidden="true">♪</span> Som</button>
+          </div>
+          <div class="grupo-controle">
             <button type="button" id="btn-live"><span class="rec"></span>Modo Live</button>
           </div>
         </div>
@@ -477,6 +542,15 @@
 
       <div class="viewport" id="viewport">
         <div class="ao-vivo" aria-hidden="true"><span class="rec"></span>AO VIVO</div>
+        <div id="selo-leve" aria-hidden="true">Modo leve automático</div>
+        <div id="legenda-tour" role="dialog" aria-label="Visita guiada pela Colmeia">
+          <div class="tour-titulo" id="tour-titulo"></div>
+          <div class="tour-texto" id="tour-texto"></div>
+          <div class="tour-botoes">
+            <button type="button" id="tour-proxima">Próxima sala</button>
+            <button type="button" id="tour-encerrar">Encerrar visita</button>
+          </div>
+        </div>
         <div id="palco">
           <div id="cena" data-periodo="manha" data-formato="paisagem" role="group" aria-label="Escritório da Colmeia em vista de cima"></div>
         </div>
@@ -488,11 +562,13 @@
       </div>
 
       <footer>
-        <p>Retrato v1 — os estados exibidos são o retrato de hoje montado do desenho do sistema; a ligação automática com os arquivos de estado vivos de cada setor é o próximo passo. A arquitetura já é a final: um estado único alimenta a cena inteira.</p>
+        <p id="rodape-estado">Retrato da operação — tentando sincronizar com os estados reais dos setores… <span id="sync-hora"></span></p>
       </footer>
     </div>
 
     <button type="button" id="sair-live">Sair do Modo Live</button>
+    <button type="button" id="btn-som-fixo" aria-label="Ligar ou desligar o jazz de fundo">♪</button>
+    <audio id="jazz" loop preload="none" src="https://sistema-colmeia.github.io/colmeia-viva/jazz-loop.mp3"></audio>
     <aside class="painel" id="painel" aria-live="polite" aria-label="Detalhes da abelhinha selecionada"></aside>
 
     <script>
@@ -878,6 +954,7 @@
 
         const plaq = document.createElement("div");
         plaq.className = "plaquinha";
+        plaq.dataset.nome = robo.nome;
         if (robo.identidade) plaq.style.borderTop = "3px solid " + robo.identidade.cor;
         const nomeLinha = document.createElement("span");
         nomeLinha.className = "nome-linha";
@@ -889,8 +966,11 @@
         plaq.appendChild(nomeLinha);
         const est = document.createElement("span");
         est.className = "estado";
-        est.appendChild(pontoHTML(robo.estado));
+        const pontoEl = pontoHTML(robo.estado);
+        pontoEl.classList.add("ponto-estado");
+        est.appendChild(pontoEl);
         const estTexto = document.createElement("span");
+        estTexto.className = "estado-texto";
         estTexto.textContent = robo.estado;
         est.appendChild(estTexto);
         plaq.appendChild(est);
@@ -934,13 +1014,23 @@
           const lista = document.createElement("div");
           lista.className = "quadro-lista";
           sala.avisos.forEach(function (aviso) {
-            const card = document.createElement("div");
+            const card = document.createElement("button");
+            card.type = "button";
             card.className = "aviso";
+            card.setAttribute("aria-label", "Aviso: " + aviso.tipo + " — tocar para ler");
             const tipo = document.createElement("span");
             tipo.className = "tipo";
             tipo.textContent = aviso.tipo;
             card.appendChild(tipo);
             card.appendChild(document.createTextNode(aviso.texto));
+            const leia = document.createElement("span");
+            leia.className = "leia";
+            leia.textContent = "Tocar para ler";
+            card.appendChild(leia);
+            card.addEventListener("click", function (ev) {
+              ev.stopPropagation();
+              abrirPainelAviso(aviso);
+            });
             lista.appendChild(card);
           });
           el.appendChild(lista);
@@ -1014,6 +1104,8 @@
           el.appendChild(escada);
         }
 
+        el.addEventListener("click", function () { focarSala(sala.id); });
+        el.title = "Tocar para aproximar e ver a sala";
         return el;
       }
 
@@ -1154,13 +1246,170 @@
         desc.textContent = v.descricao;
         estadoWrap.appendChild(desc);
         campo("Estado atual", estadoWrap);
+        if (robo.tarefaAtual) campo("Fazendo agora", robo.tarefaAtual);
 
         painel.appendChild(dl);
+
+        const acoes = document.createElement("div");
+        acoes.className = "acoes";
+        const btnSeguir = document.createElement("button");
+        btnSeguir.type = "button";
+        btnSeguir.className = "acao";
+        btnSeguir.textContent = seguindo && seguindo.robo === robo ? "Parar de seguir" : "Seguir esta abelhinha";
+        btnSeguir.addEventListener("click", function () {
+          if (seguindo && seguindo.robo === robo) { pararDeSeguir(); btnSeguir.textContent = "Seguir esta abelhinha"; }
+          else {
+            const alvo = abelhas.filter(function (x) { return x.robo === robo; })[0];
+            if (alvo) { seguirAbelha(alvo); btnSeguir.textContent = "Parar de seguir"; }
+          }
+        });
+        acoes.appendChild(btnSeguir);
+        painel.appendChild(acoes);
+
         painel.classList.add("aberto");
         fechar.focus();
       }
 
+      /* ---------- painel da sala e dos avisos ---------- */
+      function abrirPainelSala(sala) {
+        painel.innerHTML = "";
+        const fechar = document.createElement("button");
+        fechar.type = "button";
+        fechar.className = "fechar";
+        fechar.setAttribute("aria-label", "Fechar painel");
+        fechar.textContent = "✕";
+        fechar.addEventListener("click", fecharPainel);
+        painel.appendChild(fechar);
+        const h3 = document.createElement("h3");
+        h3.textContent = sala.titulo;
+        h3.style.marginBottom = "8px";
+        painel.appendChild(h3);
+        if (sala.subtitulo) {
+          const sub = document.createElement("p");
+          sub.style.color = "var(--texto-suave)";
+          sub.style.margin = "0 0 12px";
+          sub.textContent = sala.subtitulo;
+          painel.appendChild(sub);
+        }
+        const descSala = {
+          quadro: "O mural da casa: metas do dia, passagens de bastão e o que está na prateleira.",
+          presidencia: "Onde o Veredito audita tudo e, aprovado, manda executar.",
+          reuniao: "Encontros da Colmeia e o relógio do escritório.",
+          qa: "Nada sai da Colmeia sem conferência e selo.",
+          producao: "Roteiro, QC e construção das abelhinhas e dos vídeos.",
+          pesquisa: "Referências, ferramentas e o mapa do sistema.",
+          financeiro: "Receita e custos da Colmeia.",
+          academia: "A evolução de faixa de cada abelhinha.",
+          sistema: "Auditoria, vigias e melhoria contínua do sistema."
+        };
+        const d = document.createElement("p");
+        d.style.color = "var(--texto-suave)";
+        d.style.lineHeight = "1.5";
+        d.style.margin = "0 0 14px";
+        d.textContent = descSala[sala.id] || "";
+        painel.appendChild(d);
+        if (sala.robos && sala.robos.length) {
+          const ul = document.createElement("ul");
+          ul.className = "lista-sala";
+          sala.robos.forEach(function (r) {
+            const li = document.createElement("li");
+            if (r.identidade) li.appendChild(seloIdHTML(r.identidade));
+            li.appendChild(pontoHTML(r.estado));
+            const wrap = document.createElement("span");
+            wrap.appendChild(document.createTextNode(r.nome + " — " + r.estado));
+            if (r.tarefaAtual) {
+              const t = document.createElement("span");
+              t.className = "tarefa";
+              t.textContent = r.tarefaAtual;
+              wrap.appendChild(t);
+            }
+            li.appendChild(wrap);
+            li.style.cursor = "pointer";
+            li.addEventListener("click", function () { abrirPainel(r, sala.titulo); });
+            ul.appendChild(li);
+          });
+          painel.appendChild(ul);
+        }
+        if (sala.tipo === "qa" && sala.fila) {
+          const ul2 = document.createElement("ul");
+          ul2.className = "lista-sala";
+          sala.fila.forEach(function (f) {
+            const li = document.createElement("li");
+            li.textContent = f.item + " (" + f.situacao + ")";
+            ul2.appendChild(li);
+          });
+          painel.appendChild(ul2);
+        }
+        painel.classList.add("aberto");
+        fechar.focus();
+      }
+
+      function abrirPainelAviso(aviso) {
+        painel.innerHTML = "";
+        const fechar = document.createElement("button");
+        fechar.type = "button";
+        fechar.className = "fechar";
+        fechar.setAttribute("aria-label", "Fechar painel");
+        fechar.textContent = "✕";
+        fechar.addEventListener("click", fecharPainel);
+        painel.appendChild(fechar);
+        const h3 = document.createElement("h3");
+        h3.textContent = aviso.tipo;
+        h3.style.marginBottom = "10px";
+        painel.appendChild(h3);
+        const p = document.createElement("p");
+        p.style.fontSize = "1.05rem";
+        p.style.lineHeight = "1.6";
+        p.textContent = aviso.texto;
+        painel.appendChild(p);
+        const origem = document.createElement("p");
+        origem.style.color = "var(--texto-fraco)";
+        origem.textContent = "Aviso fixado no Quadro da Colmeia.";
+        painel.appendChild(origem);
+        painel.classList.add("aberto");
+        fechar.focus();
+      }
+
+      /* ---------- câmera: focar sala, seguir abelhinha ---------- */
+      function centralizarEm(cx, cy, novaEscala, suave) {
+        if (novaEscala) {
+          escala = Math.max(0.3, Math.min(1.6, novaEscala));
+          aplicarZoom();
+        }
+        const alvoX = cx * escala - viewport.clientWidth / 2;
+        const alvoY = cy * escala - viewport.clientHeight / 2;
+        viewport.scrollTo({ left: Math.max(0, alvoX), top: Math.max(0, alvoY), behavior: suave === false ? "auto" : "smooth" });
+      }
+      function focarSala(salaId, abrir) {
+        const salaEl = salasPorId[salaId];
+        const sala = ESTADO.salas.filter(function (s) { return s.id === salaId; })[0];
+        if (!salaEl || !sala) return;
+        Object.keys(salasPorId).forEach(function (k) { salasPorId[k].classList.toggle("focada", k === salaId); });
+        const p = posRelativa(salaEl);
+        const alvoEscala = viewport.clientWidth < 700 ? 1 : Math.max(escala, 0.95);
+        centralizarEm(p.x + salaEl.offsetWidth / 2, p.y + salaEl.offsetHeight / 2, alvoEscala);
+        if (abrir !== false) abrirPainelSala(sala);
+      }
+      let seguindo = null;
+      let seguirTimer = null;
+      function seguirAbelha(a) {
+        pararDeSeguir();
+        seguindo = a;
+        seguirTimer = setInterval(function () {
+          if (!seguindo) return;
+          centralizarEm(seguindo.pos.x + 30, seguindo.pos.y + 34, null, false);
+        }, 450);
+        centralizarEm(a.pos.x + 30, a.pos.y + 34, null);
+      }
+      function pararDeSeguir() {
+        seguindo = null;
+        if (seguirTimer) { clearInterval(seguirTimer); seguirTimer = null; }
+      }
+
       function fecharPainel() { painel.classList.remove("aberto"); }
+      viewport.addEventListener("click", function (e) {
+        if (e.target === viewport || e.target === palco || e.target === cena) pararDeSeguir();
+      });
       document.addEventListener("keydown", function (e) {
         if (e.key !== "Escape") return;
         if (document.body.classList.contains("modo-live")) sairLive();
@@ -1211,7 +1460,9 @@
         "Degradado":      { texto: "!",   alerta: true },
         "Recuperando":    { texto: "…",   alerta: false }
       };
+      let emotesEspacados = false;
       function mostrarEmote(a, ms) {
+        if (emotesEspacados && Math.random() < 0.7) return; /* modo leve: emotes bem mais raros */
         const e = EMOTES[a.robo.estado];
         if (!e || !a.emote) return;
         a.emote.textContent = e.texto;
@@ -1223,8 +1474,7 @@
       function irPara(a, destino, duracao, aoChegar) {
         a.el.style.transitionDuration = duracao + "s";
         a.el.classList.add("andando");
-        a.el.style.left = destino.x + "px";
-        a.el.style.top = destino.y + "px";
+        a.el.style.transform = "translate(" + destino.x + "px," + destino.y + "px)";
         a.pos = destino;
         a.timers.push(setTimeout(function () {
           a.el.classList.remove("andando");
@@ -1238,17 +1488,20 @@
         return Math.min(6.5, Math.max(2.2, 2 + dist / 230));
       }
 
+      let limitePasseios = 4; /* anti-lag: no máximo 4 passeando juntas (2 no modo leve) */
       function passear(a) {
         const dest = ESTADO.destinos[Math.floor(Math.random() * ESTADO.destinos.length)];
         const ancora = destinoAncora(dest.sala);
         if (!ancora) { a.ocupada = false; return; }
         a.ocupada = true;
+        a.andando = true;
         mostrarBalao(a, dest.falaIda, 2600);
         irPara(a, ancora, duracaoViagem(a, ancora), function () {
           mostrarBalao(a, dest.falaChegada, 3600);
           a.timers.push(setTimeout(function () {
             irPara(a, a.casa, duracaoViagem(a, a.casa), function () {
               a.ocupada = false;
+              a.andando = false;
               if (a.robo.falas && a.robo.falas.length) {
                 mostrarBalao(a, a.robo.falas[0], 3000);
               }
@@ -1266,14 +1519,18 @@
         a.timers.push(setTimeout(function () { a.ocupada = false; }, 5400));
       }
 
+      let cenaVisivel = true;
       function cicloDeVida() {
+        if (!cenaVisivel || document.hidden) return; /* fora da tela: nada anda, nada gasta */
         const livres = abelhas.filter(function (a) { return !a.ocupada; });
         if (!livres.length) return;
-        const qtd = Math.min(livres.length, Math.random() < 0.5 ? 2 : 1);
+        const andando = abelhas.filter(function (a) { return a.andando; }).length;
+        const vagasPasseio = Math.max(0, limitePasseios - andando);
+        const qtd = Math.min(livres.length, 1 + Math.floor(Math.random() * 2));
         for (let i = 0; i < qtd; i++) {
           const idx = Math.floor(Math.random() * livres.length);
           const a = livres.splice(idx, 1)[0];
-          if (Math.random() < 0.45) passear(a); else falarEmCasa(a);
+          if (Math.random() < 0.5 && vagasPasseio > 0) passear(a); else falarEmCasa(a);
         }
       }
 
@@ -1286,8 +1543,7 @@
           a.el.classList.remove("andando");
           a.balao.classList.remove("visivel");
           if (semTransicao) a.el.style.transitionDuration = "0s";
-          a.el.style.left = a.casa.x + "px";
-          a.el.style.top = a.casa.y + "px";
+          a.el.style.transform = "translate(" + a.casa.x + "px," + a.casa.y + "px)";
           a.pos = { x: a.casa.x, y: a.casa.y };
         });
         /* Mills acompanha a planta quando o formato muda */
@@ -1296,8 +1552,7 @@
           if (am && mills.el.parentNode) {
             mills.el.style.transitionDuration = "0s";
             mills.pos = { x: am.x + 30, y: am.y + 30 };
-            mills.el.style.left = mills.pos.x + "px";
-            mills.el.style.top = mills.pos.y + "px";
+            mills.el.style.transform = "translate(" + mills.pos.x + "px," + mills.pos.y + "px)";
           }
         } catch (e) {}
       }
@@ -1313,7 +1568,7 @@
         const el = document.getElementById("relogio");
         if (el) el.textContent = new Date().toLocaleTimeString("pt-BR", { hour12: false });
         const per = periodoDoDia();
-        if (cena.dataset.periodo !== per.id) cena.dataset.periodo = per.id;
+        if (!cena.dataset.luzManual && cena.dataset.periodo !== per.id) cena.dataset.periodo = per.id;
         const txt = document.getElementById("periodo-txt");
         if (txt) txt.textContent = per.nome;
       }
@@ -1417,8 +1672,7 @@
         const dist = Math.sqrt(dx * dx + dy * dy);
         const dur = Math.min(16, Math.max(6, dist / 55)); /* devagar, como um peru passeando */
         mills.el.style.transitionDuration = dur + "s";
-        mills.el.style.left = destino.x + "px";
-        mills.el.style.top = destino.y + "px";
+        mills.el.style.transform = "translate(" + destino.x + "px," + destino.y + "px)";
         mills.pos = destino;
         if (Math.random() < 0.55) {
           mills.timers.push(setTimeout(function () {
@@ -1427,7 +1681,7 @@
         }
       }
       function cicloMills() {
-        millsPassear();
+        if (cenaVisivel && !document.hidden) millsPassear();
         mills.timers.push(setTimeout(cicloMills, 20000 + Math.random() * 14000));
       }
 
@@ -1464,8 +1718,7 @@
         const ancoraMills = destinoAncora("sistema") || { x: 60, y: 60 };
         mills.pos = { x: ancoraMills.x + 30, y: ancoraMills.y + 30 };
         mills.el.style.transitionDuration = "0s";
-        mills.el.style.left = mills.pos.x + "px";
-        mills.el.style.top = mills.pos.y + "px";
+        mills.el.style.transform = "translate(" + mills.pos.x + "px," + mills.pos.y + "px)";
         setTimeout(cicloMills, 6000);
         setInterval(cicloDeVida, 2600);
         setTimeout(cicloDeVida, 500);
@@ -1478,6 +1731,213 @@
         clearTimeout(resizeTimer);
         resizeTimer = setTimeout(function () { posicionarEmCasa(true); aplicarZoom(); }, 250);
       });
+
+      /* =====================================================================
+         ESTADO AO VIVO — busca o estado real dos setores a cada 45s
+         ===================================================================== */
+      const URL_ESTADO_VIVO = "https://sistema-colmeia.github.io/colmeia-viva/estado-vivo.json";
+      const rodapeEstado = document.getElementById("rodape-estado");
+      const syncHora = document.getElementById("sync-hora");
+      let sincronizadoAoVivo = false;
+
+      function horaDe(iso) {
+        try {
+          const d = iso ? new Date(iso) : new Date();
+          return d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+        } catch (e) { return ""; }
+      }
+      function marcarSyncFalhou() {
+        if (sincronizadoAoVivo) return;
+        rodapeEstado.firstChild.textContent = "Retrato da operação — os estados reais entram sozinhos quando a sincronização responde. ";
+        syncHora.textContent = "Última tentativa de sincronização às " + horaDe(null) + ".";
+      }
+      function aplicarEstadoVivo(dados) {
+        if (!dados || !Array.isArray(dados.salas)) { marcarSyncFalhou(); return; }
+        const porNome = {};
+        abelhas.forEach(function (a) { porNome[a.robo.nome] = a; });
+        dados.salas.forEach(function (salaViva) {
+          (salaViva.abelhas || []).forEach(function (b) {
+            const a = porNome[b.nome];
+            if (!a || !b.estado || !ESTADO.vocabulario[b.estado]) return;
+            const mudou = a.robo.estado !== b.estado;
+            a.robo.estado = b.estado;
+            if (typeof b.tarefa === "string" && b.tarefa.trim()) {
+              a.robo.tarefaAtual = b.tarefa.trim();
+              if (!a.robo.falas) a.robo.falas = [];
+              if (a.robo.falas[0] !== a.robo.tarefaAtual) a.robo.falas.unshift(a.robo.tarefaAtual);
+            }
+            /* plaquinha da mesa acompanha sem recarregar */
+            const plaq = document.querySelector('.plaquinha[data-nome="' + b.nome.replace(/"/g, "") + '"]');
+            if (plaq) {
+              const v = ESTADO.vocabulario[b.estado];
+              const pt = plaq.querySelector(".ponto-estado");
+              if (pt) { pt.style.background = v.cor; pt.style.color = v.cor; pt.classList.toggle("piscando", !!v.pisca); }
+              const tx = plaq.querySelector(".estado-texto");
+              if (tx) tx.textContent = b.estado;
+            }
+            a.el.setAttribute("aria-label", a.robo.nome + ", " + a.setor + ", estado: " + b.estado);
+            if (mudou) mostrarEmote(a, 2600);
+          });
+        });
+        /* legenda com as contagens novas */
+        const leg = document.getElementById("legenda");
+        if (leg) { leg.innerHTML = ""; renderLegenda(); }
+        sincronizadoAoVivo = true;
+        rodapeEstado.firstChild.textContent = "AO VIVO — estados reais dos setores, atualizados a cada poucos minutos. ";
+        syncHora.textContent = "Última sincronização às " + horaDe(dados.geradoEm) + ".";
+      }
+      function sincronizarEstado() {
+        if (document.hidden) return;
+        fetch(URL_ESTADO_VIVO + "?t=" + Date.now(), { cache: "no-store" })
+          .then(function (r) { if (!r.ok) throw new Error("http " + r.status); return r.json(); })
+          .then(aplicarEstadoVivo)
+          .catch(marcarSyncFalhou);
+      }
+      sincronizarEstado();
+      setInterval(sincronizarEstado, 45000);
+
+      /* =====================================================================
+         LUZ DIA/NOITE MANUAL (automática · dia · noite)
+         ===================================================================== */
+      let luzModo = "auto"; /* auto | dia | noite */
+      const btnLuz = document.getElementById("btn-luz");
+      function aplicarLuz() {
+        if (luzModo === "dia") { cena.dataset.luzManual = "dia"; cena.dataset.periodo = "manha"; }
+        else if (luzModo === "noite") { cena.dataset.luzManual = "noite"; cena.dataset.periodo = "noite"; }
+        else { delete cena.dataset.luzManual; atualizarRelogio(); }
+        btnLuz.textContent = luzModo === "auto" ? "Automática" : (luzModo === "dia" ? "Dia" : "Noite");
+      }
+      btnLuz.addEventListener("click", function () {
+        luzModo = luzModo === "auto" ? "dia" : (luzModo === "dia" ? "noite" : "auto");
+        aplicarLuz();
+      });
+      /* =====================================================================
+         VISITA GUIADA — câmera passeia sala por sala com legenda
+         ===================================================================== */
+      const tourOrdem = ["presidencia", "producao", "qa", "quadro", "reuniao", "pesquisa", "financeiro", "academia", "sistema"];
+      const tourLegendas = {
+        presidencia: "A Presidência: o Veredito audita tudo o que a Colmeia faz e, aprovado, manda executar.",
+        producao: "Produção de Vídeo: roteiro, conferência de qualidade e as abelhinhas que montam os vídeos.",
+        qa: "Sala de QA: nada sai da Colmeia sem passar pela conferência e receber o selo.",
+        quadro: "O Quadro da Colmeia: metas do dia e avisos da casa — toque num aviso para ler.",
+        reuniao: "Sala de Reunião: os encontros da equipe e o relógio do escritório.",
+        pesquisa: "Pesquisa e Ferramentas: referências, arsenal de ferramentas e o mapa do sistema.",
+        financeiro: "Financeiro: o Dólar comanda a receita e o Banco Central cuida dos custos.",
+        academia: "Academia: cada abelhinha evolui de faixa — de Aprendiz a Lendária.",
+        sistema: "Sistema e Vigias: auditoria, vigias e melhoria contínua, de olho em tudo."
+      };
+      let tourIdx = -1;
+      const tourBox = document.getElementById("legenda-tour");
+      const tourTitulo = document.getElementById("tour-titulo");
+      const tourTexto = document.getElementById("tour-texto");
+      const tourBtnProx = document.getElementById("tour-proxima");
+      function tourPasso() {
+        if (tourIdx >= tourOrdem.length) { encerrarTour(); return; }
+        const id = tourOrdem[tourIdx];
+        const sala = ESTADO.salas.filter(function (s) { return s.id === id; })[0];
+        focarSala(id, false);
+        tourTitulo.textContent = sala ? sala.titulo : id;
+        tourTexto.textContent = tourLegendas[id] || "";
+        tourBtnProx.textContent = tourIdx === tourOrdem.length - 1 ? "Terminar visita" : "Próxima sala";
+        tourBox.classList.add("visivel");
+      }
+      function encerrarTour() {
+        tourIdx = -1;
+        tourBox.classList.remove("visivel");
+        Object.keys(salasPorId).forEach(function (k) { salasPorId[k].classList.remove("focada"); });
+        fecharPainel();
+        caberNaTela();
+      }
+      document.getElementById("btn-tour").addEventListener("click", function () {
+        pararDeSeguir();
+        tourIdx = 0;
+        tourPasso();
+      });
+      tourBtnProx.addEventListener("click", function () { tourIdx++; tourPasso(); });
+      document.getElementById("tour-encerrar").addEventListener("click", encerrarTour);
+
+      /* =====================================================================
+         ANTI-LAG — medidor de FPS + modo leve (manual e automático)
+         ===================================================================== */
+      const seloLeve = document.getElementById("selo-leve");
+      const btnLeve = document.getElementById("btn-leve");
+      let leveManual = false;
+      let nivelLeveAuto = 0;
+      function aplicarNivelLeve() {
+        const leve = leveManual || nivelLeveAuto > 0;
+        document.body.classList.toggle("modo-leve", leve);
+        limitePasseios = (leveManual || nivelLeveAuto >= 2) ? 2 : 4;
+        emotesEspacados = leveManual || nivelLeveAuto >= 2;
+        seloLeve.classList.toggle("visivel", nivelLeveAuto > 0 && !leveManual);
+        seloLeve.textContent = nivelLeveAuto > 0 ? "Modo leve automático" : "";
+        btnLeve.classList.toggle("ativo", leveManual);
+        btnLeve.setAttribute("aria-pressed", leveManual ? "true" : "false");
+      }
+      btnLeve.addEventListener("click", function () { leveManual = !leveManual; aplicarNivelLeve(); });
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        leveManual = true;
+        aplicarNivelLeve();
+      }
+      /* medidor: janelas de ~2s; média abaixo de 40fps em 2 janelas seguidas reduz um nível */
+      (function medidorFPS() {
+        let quadros = 0, inicio = performance.now(), janelasRuins = 0, ultimo = performance.now();
+        function loop(agora) {
+          quadros++;
+          if (agora - inicio >= 2000) {
+            const fps = quadros * 1000 / (agora - inicio);
+            if (fps < 40 && !document.hidden && cenaVisivel) {
+              janelasRuins++;
+              if (janelasRuins >= 2 && nivelLeveAuto < 3) {
+                nivelLeveAuto++;
+                aplicarNivelLeve();
+                janelasRuins = 0;
+              }
+            } else if (fps >= 50) {
+              janelasRuins = 0;
+            }
+            quadros = 0; inicio = agora;
+          }
+          ultimo = agora;
+          requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+      })();
+      /* pausa fora da viewport e com a aba escondida */
+      if ("IntersectionObserver" in window) {
+        new IntersectionObserver(function (entradas) {
+          cenaVisivel = entradas[0].isIntersecting;
+          document.body.classList.toggle("anim-pausado", !cenaVisivel);
+        }, { threshold: 0.05 }).observe(viewport);
+      }
+      document.addEventListener("visibilitychange", function () {
+        document.body.classList.toggle("anim-pausado", document.hidden);
+      });
+
+      /* =====================================================================
+         SOM — jazz suave em loop, só começa no toque (nunca autoplay)
+         ===================================================================== */
+      const jazz = document.getElementById("jazz");
+      jazz.volume = 0.15;
+      const btnSom = document.getElementById("btn-som");
+      const btnSomFixo = document.getElementById("btn-som-fixo");
+      let somLigado = false;
+      function refletirSom() {
+        btnSom.setAttribute("aria-pressed", somLigado ? "true" : "false");
+        btnSom.classList.toggle("ativo", somLigado);
+        btnSomFixo.textContent = somLigado ? "♪" : "—";
+        btnSomFixo.style.opacity = somLigado ? "1" : "0.65";
+      }
+      function alternarSom() {
+        if (somLigado) { jazz.pause(); somLigado = false; refletirSom(); }
+        else {
+          const p = jazz.play();
+          if (p && p.then) p.then(function () { somLigado = true; refletirSom(); }).catch(function () { somLigado = false; refletirSom(); });
+          else { somLigado = true; refletirSom(); }
+        }
+      }
+      btnSom.addEventListener("click", alternarSom);
+      btnSomFixo.addEventListener("click", alternarSom);
+      refletirSom();
     </script>
   </body>
 </html>
