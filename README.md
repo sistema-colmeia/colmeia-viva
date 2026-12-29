@@ -46,3 +46,6 @@ de capacidade amarrada a permissão real — nada de estatística de mentira.
 
 ---
 Sistema Colmeia — por Hiago Pressidone · https://sistemacolmeia.online
+
+---
+Trilha de fundo da página: trecho de "Jazz Funk no1 (saxophone)" — CC BY-SA 4.0, via Wikimedia Commons (loop editado, volume baixo).
