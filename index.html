@@ -73,14 +73,14 @@
       #btn-live .rec { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #e5484d; margin-right: 7px; animation: piscar 1.6s ease-in-out infinite; }
 
       /* ---------- cena ---------- */
+      .escritorio-wrap { display: flex; gap: 12px; align-items: stretch; }
+      .viewport-wrap { position: relative; flex: 1 1 auto; min-width: 0; }
       .viewport {
-        position: relative;
+        position: relative; height: 100%;
         overflow: auto; border: 1px solid var(--linha); border-radius: 18px;
-        background:
-          repeating-linear-gradient(0deg, rgba(255,196,0,0.025) 0 1px, transparent 1px 44px),
-          repeating-linear-gradient(90deg, rgba(255,196,0,0.025) 0 1px, transparent 1px 44px),
-          #100e0a;
+        background: #100e0a;
         scrollbar-color: var(--linha-forte) transparent;
+        overscroll-behavior: contain;
       }
       .ao-vivo {
         position: absolute; top: 10px; right: 10px; z-index: 70;
@@ -91,10 +91,12 @@
         pointer-events: none;
       }
       .ao-vivo .rec { width: 9px; height: 9px; border-radius: 50%; background: #e5484d; animation: piscar 1.6s ease-in-out infinite; }
+      .ao-vivo.retrato .rec { background: #9a917e; animation: none; }
       #palco { position: relative; }
       #cena {
         position: relative;
         width: 1080px; transform-origin: top left;
+        transition: transform 0.45s ease;
         display: grid; gap: 12px; padding: 14px;
         grid-template-columns: repeat(12, 1fr);
         grid-template-areas:
@@ -426,10 +428,23 @@
       #sair-live:hover { border-color: var(--mel); color: var(--mel); }
       body.modo-live .intro, body.modo-live .barra, body.modo-live footer { display: none; }
       body.modo-live .pagina { max-width: none; padding: 0; }
+      body.modo-live .viewport-wrap {
+        position: fixed; inset: 0 288px 0 0; z-index: 50;
+      }
       body.modo-live .viewport {
-        position: fixed; inset: 0; z-index: 50;
         border: none; border-radius: 0;
         display: flex; justify-content: center; align-items: flex-start;
+      }
+      body.modo-live #jardim {
+        position: fixed; top: 0; right: 0; bottom: 46px; z-index: 55;
+        width: 288px; border-radius: 0; border-width: 0 0 0 1px; overflow-y: auto;
+      }
+      @media (max-width: 860px) {
+        body.modo-live .viewport-wrap { inset: 0 0 216px 0; }
+        body.modo-live #jardim {
+          top: auto; left: 0; right: 0; bottom: 46px; width: auto; height: 170px;
+          border-width: 1px 0 0;
+        }
       }
       body.modo-live .ticker-wrap {
         position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
@@ -444,8 +459,18 @@
       .aviso { width: 100%; text-align: left; font-family: inherit; cursor: pointer; border: none; }
       .aviso:hover { filter: brightness(1.04); }
       .aviso .leia { display: block; margin-top: 4px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #8a6d00; }
+      #btn-sair-zoom {
+        display: none; position: absolute; top: 10px; left: 10px; z-index: 80;
+        align-items: center; gap: 7px;
+        min-height: 2.6rem; padding: 0 16px; border-radius: 999px; cursor: pointer;
+        background: var(--mel); color: #191204; border: 1px solid var(--mel);
+        font-family: inherit; font-weight: 700; font-size: 0.92rem;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.55);
+      }
+      #btn-sair-zoom.visivel { display: inline-flex; }
+      #btn-sair-zoom:hover { filter: brightness(1.08); }
       #selo-leve {
-        display: none; position: absolute; top: 10px; left: 10px; z-index: 70;
+        display: none; position: absolute; top: 58px; left: 10px; z-index: 70;
         background: rgba(10,8,4,0.82); border: 1px solid rgba(255,255,255,0.18); color: #ffe9a8;
         padding: 6px 11px; border-radius: 999px; font-size: 0.74rem; font-weight: 700; letter-spacing: 0.06em;
         pointer-events: none;
@@ -489,7 +514,113 @@
       .abelha-movel { left: 0; top: 0; will-change: transform; transition-property: transform; }
       #mills { left: 0; top: 0; will-change: transform; transition-property: transform; }
 
+      /* ---------- jardim dos visitantes ---------- */
+      #jardim {
+        border: 1px solid #2e4a22; border-radius: 18px; margin-bottom: 12px;
+        background:
+          radial-gradient(circle at 18% 92%, rgba(255,255,255,0.06) 0 14px, transparent 15px),
+          linear-gradient(180deg, #274d1e 0%, #1d3a16 55%, #18300f 100%);
+        padding: 12px; color: #eef6df; position: relative; overflow: hidden;
+      }
+      #jardim::after { /* cercadinha no rodapé do jardim */
+        content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 10px;
+        background: repeating-linear-gradient(90deg, #c9a86a 0 5px, transparent 5px 16px);
+        opacity: 0.55; pointer-events: none;
+      }
+      #jardim h2 { margin: 0 0 2px; font-size: 0.95rem; letter-spacing: 0.04em; text-transform: uppercase; color: #ffe9a8; }
+      #jardim .jardim-sub { margin: 0 0 8px; font-size: 0.8rem; color: #c4d9ae; line-height: 1.4; }
+      #jardim-contador { font-family: "IBM Plex Mono", monospace; font-size: 0.82rem; color: #fff; margin-bottom: 4px; }
+      #jardim-status { font-size: 0.74rem; color: #9db98a; margin-bottom: 10px; }
+      .jardim-nome { display: flex; gap: 6px; margin-bottom: 6px; }
+      .jardim-nome input, .jardim-fala input {
+        flex: 1; min-width: 0; min-height: 2.4rem; border-radius: 9px; border: 1px solid #4a6b35;
+        background: rgba(8, 18, 4, 0.72); color: #fff; padding: 0 10px;
+        font-family: inherit; font-size: 0.9rem;
+      }
+      .jardim-nome input::placeholder, .jardim-fala input::placeholder { color: #8fa87c; }
+      .jardim-nome button, .jardim-fala button {
+        flex: none; min-height: 2.4rem; padding: 0 12px; border-radius: 9px; cursor: pointer;
+        background: var(--mel); color: #191204; border: 1px solid var(--mel);
+        font-family: inherit; font-weight: 700; font-size: 0.85rem;
+      }
+      .jardim-rotulo { display: block; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: #b9d19b; margin: 8px 0 4px; }
+      #jardim-vagas {
+        display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 8px 0 10px;
+      }
+      /* a abelhinha do visitante pousa na vaga ao entrar */
+      .vaga.eu .vaga-abelha { animation: pousar 0.9s ease-out; }
+      @keyframes pousar { 0% { transform: translateY(-30px); opacity: 0; } 60% { opacity: 1; } 100% { transform: translateY(0); opacity: 1; } }
+      body.modo-leve .vaga.eu .vaga-abelha { animation: none; }
+      .vaga {
+        position: relative; min-height: 86px; border-radius: 12px;
+        background:
+          radial-gradient(ellipse 70% 20% at 50% 88%, rgba(120, 84, 40, 0.5), transparent 70%),
+          linear-gradient(180deg, rgba(255,255,255,0.05), rgba(0,0,0,0.14));
+        border: 1px dashed rgba(220, 240, 190, 0.22);
+        display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+        padding: 16px 3px 6px;
+      }
+      .vaga .florzinha { position: absolute; top: 5px; font-size: 0.7rem; color: #ffb7cd; opacity: 0.85; }
+      .vaga .florzinha.f2 { color: #ffe27a; left: auto; right: 6px; top: auto; bottom: 22px; }
+      .vaga .florzinha.f1 { left: 6px; }
+      .vaga-abelha { line-height: 0; }
+      .vaga-abelha svg { width: 34px; height: 40px; animation: none; filter: drop-shadow(0 2px 2px rgba(0,0,0,0.4)); }
+      .vaga-nome {
+        margin-top: 3px; max-width: 100%; padding: 2px 6px; border-radius: 6px;
+        background: #171410; border: 1px solid var(--linha-forte);
+        font-size: 0.66rem; font-weight: 700; color: var(--texto);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+      }
+      .vaga.eu { border: 2px solid var(--mel); border-style: solid; background: linear-gradient(180deg, rgba(255,196,0,0.16), rgba(0,0,0,0.12)); }
+      .vaga.eu .vaga-nome { border-color: var(--mel); color: var(--mel); }
+      .vaga .voce {
+        position: absolute; top: 4px; left: 50%; transform: translateX(-50%);
+        font-size: 0.58rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+        background: var(--mel); color: #191204; border-radius: 999px; padding: 1px 7px;
+      }
+      .vaga-balao {
+        position: absolute; bottom: calc(100% - 6px); left: 50%; z-index: 5;
+        transform: translateX(-50%) scale(0.7); transform-origin: bottom center;
+        background: #fff8e6; color: #2a2008; font-size: 0.68rem; font-weight: 600; line-height: 1.2;
+        padding: 4px 8px; border-radius: 9px; max-width: 130px; text-align: center;
+        opacity: 0; pointer-events: none; transition: opacity 0.25s ease, transform 0.25s ease;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.4); word-break: break-word;
+      }
+      .vaga-balao::after {
+        content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+        border: 5px solid transparent; border-top-color: #fff8e6;
+      }
+      .vaga-balao.visivel { opacity: 1; transform: translateX(-50%) scale(1); }
+      #jardim-fila { display: none; font-size: 0.78rem; color: #ffe9a8; margin: 0 0 8px; }
+      #jardim-fila.visivel { display: block; }
+      #jardim-escolha { display: none; background: rgba(8, 18, 4, 0.55); border: 1px solid #4a6b35; border-radius: 12px; padding: 10px; margin: 0 0 10px; }
+      #jardim-escolha.visivel { display: block; }
+      #jardim-escolha .escolha-txt { margin: 0 0 8px; font-size: 0.84rem; line-height: 1.45; color: #eef6df; }
+      #jardim-escolha .escolha-txt strong { color: #ffe9a8; }
+      #jardim-escolha .escolha-botoes { display: flex; gap: 8px; flex-wrap: wrap; }
+      .escolha-btn {
+        min-height: 2.4rem; padding: 0 14px; border-radius: 9px; cursor: pointer;
+        background: var(--mel); color: #191204; border: 1px solid var(--mel);
+        font-family: inherit; font-weight: 700; font-size: 0.85rem;
+      }
+      .escolha-btn.secundario { background: transparent; color: #eef6df; border-color: #4a6b35; }
+      .jardim-fala input:disabled, .jardim-fala button:disabled { opacity: 0.45; cursor: not-allowed; }
+      .jardim-fala { display: flex; gap: 6px; }
+      #jardim-aviso { min-height: 1.1em; font-size: 0.76rem; color: #ffd9a8; margin-top: 5px; }
+      #fala-cont { font-family: "IBM Plex Mono", monospace; font-size: 0.72rem; color: #9db98a; text-align: right; margin-top: 2px; }
+      body.modo-live #jardim-vagas { grid-template-columns: repeat(3, 1fr); }
+      @media (max-width: 860px) {
+        #jardim-vagas { grid-template-columns: repeat(4, 1fr); }
+        /* celular: a cena NÃO tem rolagem interna — quem rola é a página,
+           numa rolagem só, do jardim até o fim do escritório */
+        .viewport { overflow: visible; height: auto; touch-action: auto; }
+      }
+      @media (max-width: 480px) {
+        #jardim-vagas { grid-template-columns: repeat(3, 1fr); }
+      }
+
       @media (prefers-reduced-motion: reduce) {
+        .vaga.eu .vaga-abelha { animation: none; }
         .nuvem, #mills svg { animation: none; }
         #mills { transition: none; }
         .abelha-movel svg, .abelha-movel.andando svg { animation: none; }
@@ -503,8 +634,30 @@
     <div class="pagina">
       <div class="intro">
         <p><strong>O escritório da Colmeia, visto de cima — e ao vivo.</strong> As abelhinhas trabalham, passeiam entre as salas e mostram o que estão fazendo. Toque numa <strong>sala</strong> para aproximar e conhecer, numa <strong>abelhinha</strong> para ver a ficha e segui-la, ou faça a <strong>Visita guiada</strong>.</p>
-        <p class="dica">No celular: arraste para passear pelo escritório e use o zoom. Para transmitir, use o Modo Live.</p>
+        <p class="dica">No celular: arraste para passear pelo escritório. Tocou numa sala e aproximou? Toque nela de novo, no botão “Vista geral” ou no fundo da cena para voltar. Para transmitir, use o Modo Live.</p>
       </div>
+
+      <aside id="jardim" aria-label="Jardim dos visitantes">
+        <h2>Jardim dos Visitantes</h2>
+        <p class="jardim-sub">Você chegou! Quem está na página agora ganha uma abelhinha aqui no jardim — cada uma no seu cantinho. Depois é só rolar pra baixo: o escritório da Colmeia está logo ali.</p>
+        <div id="jardim-contador">1 visitante agora · 12 vagas no jardim</div>
+        <div id="jardim-status">jardim conectando…</div>
+        <label class="jardim-rotulo" for="jardim-nome-input">Seu nome de visitante</label>
+        <div class="jardim-nome">
+          <input id="jardim-nome-input" type="text" maxlength="20" autocomplete="off" placeholder="Ex.: Maria" />
+          <button type="button" id="jardim-nome-btn">Entrar</button>
+        </div>
+        <div id="jardim-vagas" aria-live="polite"></div>
+        <p id="jardim-fila"></p>
+      <div id="jardim-escolha"></div>
+        <label class="jardim-rotulo" for="fala-input">Falar no jardim (balãozinho)</label>
+        <div class="jardim-fala">
+          <input id="fala-input" type="text" maxlength="30" autocomplete="off" placeholder="Oi, pessoal!" />
+          <button type="button" id="fala-btn">Falar</button>
+        </div>
+        <div id="fala-cont">0/30</div>
+        <div id="jardim-aviso" role="status"></div>
+      </aside>
 
       <div class="barra">
         <div class="legenda" id="legenda" aria-label="Legenda dos estados"></div>
@@ -540,20 +693,26 @@
         </div>
       </div>
 
-      <div class="viewport" id="viewport">
-        <div class="ao-vivo" aria-hidden="true"><span class="rec"></span>AO VIVO</div>
-        <div id="selo-leve" aria-hidden="true">Modo leve automático</div>
-        <div id="legenda-tour" role="dialog" aria-label="Visita guiada pela Colmeia">
-          <div class="tour-titulo" id="tour-titulo"></div>
-          <div class="tour-texto" id="tour-texto"></div>
-          <div class="tour-botoes">
-            <button type="button" id="tour-proxima">Próxima sala</button>
-            <button type="button" id="tour-encerrar">Encerrar visita</button>
+      <div class="escritorio-wrap">
+        <div class="viewport-wrap">
+          <div class="viewport" id="viewport">
+            <div id="palco">
+              <div id="cena" data-periodo="manha" data-formato="paisagem" role="group" aria-label="Escritório da Colmeia em vista de cima"></div>
+            </div>
+          </div>
+          <div class="ao-vivo retrato" id="selo-vivo" aria-hidden="true"><span class="rec"></span><span id="selo-vivo-txt">SINCRONIZANDO</span></div>
+          <div id="selo-leve" aria-hidden="true">Modo leve automático</div>
+          <button type="button" id="btn-sair-zoom" aria-label="Sair do zoom e voltar à vista geral do escritório">✕ Vista geral</button>
+          <div id="legenda-tour" role="dialog" aria-label="Visita guiada pela Colmeia">
+            <div class="tour-titulo" id="tour-titulo"></div>
+            <div class="tour-texto" id="tour-texto"></div>
+            <div class="tour-botoes">
+              <button type="button" id="tour-proxima">Próxima sala</button>
+              <button type="button" id="tour-encerrar">Parar visita</button>
+            </div>
           </div>
         </div>
-        <div id="palco">
-          <div id="cena" data-periodo="manha" data-formato="paisagem" role="group" aria-label="Escritório da Colmeia em vista de cima"></div>
-        </div>
+
       </div>
 
       <div class="ticker-wrap" aria-label="Últimas atividades da Colmeia">
@@ -568,10 +727,23 @@
 
     <button type="button" id="sair-live">Sair do Modo Live</button>
     <button type="button" id="btn-som-fixo" aria-label="Ligar ou desligar o jazz de fundo">♪</button>
-    <audio id="jazz" loop preload="none" src="https://sistema-colmeia.github.io/colmeia-viva/jazz-loop.mp3"></audio>
+    <audio id="jazz" preload="none"></audio>
     <aside class="painel" id="painel" aria-live="polite" aria-label="Detalhes da abelhinha selecionada"></aside>
 
     <script>
+      /* =====================================================================
+         CONFIG — presença real do Jardim dos Visitantes (Supabase Realtime)
+         ---------------------------------------------------------------------
+         Para ligar a presença de verdade (vários visitantes se vendo no
+         jardim ao mesmo tempo), preencha as duas constantes abaixo com a
+         URL do projeto Supabase e a chave pública (anon key) dele e
+         republice a página. O canal de presença usado é "jardim".
+         Enquanto estiverem vazias, o jardim roda em modo local honesto:
+         mostra só o próprio visitante, sem inventar ninguém.
+         ===================================================================== */
+      const SUPABASE_URL = "https://suqalxzwnmaiadtxqcdq.supabase.co";
+      const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN1cWFseHp3bm1haWFkdHhxY2RxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTg1NjQ5NzksImV4cCI6MjExNDE0MDk3OX0.J7AwFgXWARbcHX74YN4kLtJgcgDiLJdBcMm6BE_gP9E";
+
       /* =====================================================================
          ESTADO ÚNICO — FONTE DA VERDADE DA CENA
          ---------------------------------------------------------------------
@@ -1192,7 +1364,7 @@
         fechar.className = "fechar";
         fechar.setAttribute("aria-label", "Fechar painel");
         fechar.textContent = "✕";
-        fechar.addEventListener("click", fecharPainel);
+        fechar.addEventListener("click", function () { fecharPainel(); if (salaFocada) desfocarSala(); });
         painel.appendChild(fechar);
 
         const cab = document.createElement("div");
@@ -1278,7 +1450,7 @@
         fechar.className = "fechar";
         fechar.setAttribute("aria-label", "Fechar painel");
         fechar.textContent = "✕";
-        fechar.addEventListener("click", fecharPainel);
+        fechar.addEventListener("click", function () { fecharPainel(); if (salaFocada) desfocarSala(); });
         painel.appendChild(fechar);
         const h3 = document.createElement("h3");
         h3.textContent = sala.titulo;
@@ -1351,7 +1523,7 @@
         fechar.className = "fechar";
         fechar.setAttribute("aria-label", "Fechar painel");
         fechar.textContent = "✕";
-        fechar.addEventListener("click", fecharPainel);
+        fechar.addEventListener("click", function () { fecharPainel(); if (salaFocada) desfocarSala(); });
         painel.appendChild(fechar);
         const h3 = document.createElement("h3");
         h3.textContent = aviso.tipo;
@@ -1371,25 +1543,68 @@
       }
 
       /* ---------- câmera: focar sala, seguir abelhinha ---------- */
+      let salaFocada = null;
+      const btnSairZoom = document.getElementById("btn-sair-zoom");
+      const viewportWrap = document.querySelector(".viewport-wrap");
+      /* No celular a cena não tem rolagem interna: a câmera rola a PÁGINA.
+         No desktop, a câmera rola a viewport da cena. Um gesto só, sem briga. */
+      const mqCelular = window.matchMedia("(max-width: 860px)");
+      function cenaNaPagina() { return mqCelular.matches && !document.body.classList.contains("modo-live"); }
+      function refletirZoom() { btnSairZoom.classList.toggle("visivel", !!salaFocada); }
       function centralizarEm(cx, cy, novaEscala, suave) {
         if (novaEscala) {
           escala = Math.max(0.3, Math.min(1.6, novaEscala));
           aplicarZoom();
         }
+        const comportamento = suave === false ? "auto" : "smooth";
+        if (cenaNaPagina()) {
+          const r = cena.getBoundingClientRect();
+          const alvoX = r.left + window.scrollX + cx * escala - window.innerWidth / 2;
+          const alvoY = r.top + window.scrollY + cy * escala - window.innerHeight / 2;
+          window.scrollTo({ left: Math.max(0, alvoX), top: Math.max(0, alvoY), behavior: comportamento });
+          return;
+        }
         const alvoX = cx * escala - viewport.clientWidth / 2;
         const alvoY = cy * escala - viewport.clientHeight / 2;
-        viewport.scrollTo({ left: Math.max(0, alvoX), top: Math.max(0, alvoY), behavior: suave === false ? "auto" : "smooth" });
+        viewport.scrollTo({ left: Math.max(0, alvoX), top: Math.max(0, alvoY), behavior: comportamento });
+      }
+      function voltarVistaGeral() {
+        /* retorno suave: primeiro a escala de caber, depois a rolagem desliza pra origem */
+        salaFocada = null;
+        refletirZoom();
+        Object.keys(salasPorId).forEach(function (k) { salasPorId[k].classList.remove("focada"); });
+        const disponivel = viewport.clientWidth - 4;
+        escala = Math.max(0.3, Math.min(1, Math.floor((disponivel / larguraCena()) * 20) / 20));
+        aplicarZoom();
+        requestAnimationFrame(function () {
+          if (cenaNaPagina()) {
+            const y = viewportWrap.getBoundingClientRect().top + window.scrollY - 6;
+            window.scrollTo({ left: 0, top: Math.max(0, y), behavior: "smooth" });
+          } else {
+            viewport.scrollTo({ left: 0, top: 0, behavior: "smooth" });
+          }
+        });
+      }
+      function desfocarSala() {
+        if (tourIdx >= 0) encerrarTour();
+        pararDeSeguir();
+        fecharPainel();
+        voltarVistaGeral();
       }
       function focarSala(salaId, abrir) {
         const salaEl = salasPorId[salaId];
         const sala = ESTADO.salas.filter(function (s) { return s.id === salaId; })[0];
         if (!salaEl || !sala) return;
+        if (salaFocada === salaId && tourIdx < 0) { desfocarSala(); return; } /* tocar de novo na mesma sala sai do zoom */
+        salaFocada = salaId;
+        refletirZoom();
         Object.keys(salasPorId).forEach(function (k) { salasPorId[k].classList.toggle("focada", k === salaId); });
         const p = posRelativa(salaEl);
         const alvoEscala = viewport.clientWidth < 700 ? 1 : Math.max(escala, 0.95);
         centralizarEm(p.x + salaEl.offsetWidth / 2, p.y + salaEl.offsetHeight / 2, alvoEscala);
         if (abrir !== false) abrirPainelSala(sala);
       }
+      btnSairZoom.addEventListener("click", function (ev) { ev.stopPropagation(); desfocarSala(); });
       let seguindo = null;
       let seguirTimer = null;
       function seguirAbelha(a) {
@@ -1408,11 +1623,13 @@
 
       function fecharPainel() { painel.classList.remove("aberto"); }
       viewport.addEventListener("click", function (e) {
-        if (e.target === viewport || e.target === palco || e.target === cena) pararDeSeguir();
+        if (e.target === viewport || e.target === palco || e.target === cena) desfocarSala();
       });
       document.addEventListener("keydown", function (e) {
         if (e.key !== "Escape") return;
-        if (document.body.classList.contains("modo-live")) sairLive();
+        if (tourIdx >= 0) encerrarTour();
+        else if (salaFocada) desfocarSala();
+        else if (document.body.classList.contains("modo-live")) sairLive();
         else fecharPainel();
       });
 
@@ -1586,7 +1803,7 @@
       function caberNaTela() {
         const disponivel = viewport.clientWidth - 4;
         escala = Math.min(1, disponivel / larguraCena());
-        escala = Math.max(0.3, Math.round(escala * 20) / 20);
+        escala = Math.max(0.3, Math.floor(escala * 20) / 20); /* arredonda pra BAIXO: nunca estoura a largura */
         aplicarZoom();
         viewport.scrollLeft = 0;
         viewport.scrollTop = 0;
@@ -1746,8 +1963,12 @@
           return d.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
         } catch (e) { return ""; }
       }
+      const seloVivo = document.getElementById("selo-vivo");
+      const seloVivoTxt = document.getElementById("selo-vivo-txt");
       function marcarSyncFalhou() {
         if (sincronizadoAoVivo) return;
+        seloVivo.classList.add("retrato");
+        seloVivoTxt.textContent = "RETRATO";
         rodapeEstado.firstChild.textContent = "Retrato da operação — os estados reais entram sozinhos quando a sincronização responde. ";
         syncHora.textContent = "Última tentativa de sincronização às " + horaDe(null) + ".";
       }
@@ -1783,6 +2004,8 @@
         const leg = document.getElementById("legenda");
         if (leg) { leg.innerHTML = ""; renderLegenda(); }
         sincronizadoAoVivo = true;
+        seloVivo.classList.remove("retrato");
+        seloVivoTxt.textContent = "AO VIVO";
         rodapeEstado.firstChild.textContent = "AO VIVO — estados reais dos setores, atualizados a cada poucos minutos. ";
         syncHora.textContent = "Última sincronização às " + horaDe(dados.geradoEm) + ".";
       }
@@ -1827,29 +2050,36 @@
         sistema: "Sistema e Vigias: auditoria, vigias e melhoria contínua, de olho em tudo."
       };
       let tourIdx = -1;
+      let tourTimer = null;
       const tourBox = document.getElementById("legenda-tour");
       const tourTitulo = document.getElementById("tour-titulo");
       const tourTexto = document.getElementById("tour-texto");
       const tourBtnProx = document.getElementById("tour-proxima");
+      function limparTourTimer() { if (tourTimer) { clearTimeout(tourTimer); tourTimer = null; } }
       function tourPasso() {
+        limparTourTimer();
         if (tourIdx >= tourOrdem.length) { encerrarTour(); return; }
         const id = tourOrdem[tourIdx];
         const sala = ESTADO.salas.filter(function (s) { return s.id === id; })[0];
+        fecharPainel();
         focarSala(id, false);
-        tourTitulo.textContent = sala ? sala.titulo : id;
+        tourTitulo.textContent = (tourIdx + 1) + " de " + tourOrdem.length + " — " + (sala ? sala.titulo : id);
         tourTexto.textContent = tourLegendas[id] || "";
         tourBtnProx.textContent = tourIdx === tourOrdem.length - 1 ? "Terminar visita" : "Próxima sala";
         tourBox.classList.add("visivel");
+        /* a visita anda sozinha: alguns segundos por sala e segue pra próxima */
+        tourTimer = setTimeout(function () { tourIdx++; tourPasso(); }, 5500);
       }
       function encerrarTour() {
+        limparTourTimer();
         tourIdx = -1;
         tourBox.classList.remove("visivel");
-        Object.keys(salasPorId).forEach(function (k) { salasPorId[k].classList.remove("focada"); });
         fecharPainel();
-        caberNaTela();
+        voltarVistaGeral();
       }
       document.getElementById("btn-tour").addEventListener("click", function () {
         pararDeSeguir();
+        fecharPainel();
         tourIdx = 0;
         tourPasso();
       });
@@ -1914,10 +2144,34 @@
       });
 
       /* =====================================================================
-         SOM — jazz suave em loop, só começa no toque (nunca autoplay)
+         SOM — playlist de jazz suave (5 faixas em sequência, sem fim):
+         quando uma faixa acaba, a próxima começa sozinha; no fim da
+         quinta, volta pra primeira. Só começa no toque (nunca autoplay).
          ===================================================================== */
+      const JAZZ_BASE = "https://sistema-colmeia.github.io/colmeia-viva/";
+      const JAZZ_PLAYLIST = ["jazz-1.mp3", "jazz-2.mp3", "jazz-3.mp3", "jazz-4.mp3", "jazz-5.mp3"];
       const jazz = document.getElementById("jazz");
       jazz.volume = 0.15;
+      let jazzFaixa = 0;
+      function carregarFaixa(i) {
+        jazzFaixa = ((i % JAZZ_PLAYLIST.length) + JAZZ_PLAYLIST.length) % JAZZ_PLAYLIST.length;
+        jazz.src = JAZZ_BASE + JAZZ_PLAYLIST[jazzFaixa];
+      }
+      carregarFaixa(0);
+      jazz.addEventListener("ended", function () {
+        carregarFaixa(jazzFaixa + 1);
+        if (somLigado) { const p = jazz.play(); if (p && p.catch) p.catch(function () {}); }
+      });
+      let jazzErrosSeguidos = 0;
+      jazz.addEventListener("playing", function () { jazzErrosSeguidos = 0; });
+      jazz.addEventListener("error", function () {
+        /* faixa indisponível: pula pra próxima; se todas falharem, para em vez de girar pra sempre */
+        jazzErrosSeguidos++;
+        if (somLigado && jazzErrosSeguidos <= JAZZ_PLAYLIST.length) {
+          carregarFaixa(jazzFaixa + 1);
+          const p = jazz.play(); if (p && p.catch) p.catch(function () {});
+        }
+      }, true);
       const btnSom = document.getElementById("btn-som");
       const btnSomFixo = document.getElementById("btn-som-fixo");
       let somLigado = false;
@@ -1938,6 +2192,440 @@
       btnSom.addEventListener("click", alternarSom);
       btnSomFixo.addEventListener("click", alternarSom);
       refletirSom();
+
+      /* =====================================================================
+         JARDIM DOS VISITANTES — cada pessoa na página é uma abelhinha
+         ---------------------------------------------------------------------
+         Vagas fixas em grade (12), ninguém em cima de ninguém. Quem chega
+         com o jardim cheio espera na fila (por ordem de chegada) e entra
+         quando uma vaga libera. Sem Supabase configurado (CONFIG no topo),
+         o jardim é local e honesto: só o próprio visitante aparece.
+         ===================================================================== */
+      const JARDIM_VAGAS = 12;
+      const jardimVagasEl = document.getElementById("jardim-vagas");
+      const jardimContador = document.getElementById("jardim-contador");
+      const jardimStatus = document.getElementById("jardim-status");
+      const jardimFilaEl = document.getElementById("jardim-fila");
+      const nomeInput = document.getElementById("jardim-nome-input");
+      const nomeBtn = document.getElementById("jardim-nome-btn");
+      const falaInput = document.getElementById("fala-input");
+      const falaBtn = document.getElementById("fala-btn");
+      const falaCont = document.getElementById("fala-cont");
+      const jardimAviso = document.getElementById("jardim-aviso");
+
+      const meuId = "v" + Date.now().toString(36) + Math.floor(Math.random() * 1e6).toString(36);
+      let meuNome = "Visitante";
+      try {
+        const salvo = window.localStorage.getItem("colmeia-visitante-nome");
+        if (salvo && salvo.trim()) meuNome = salvo.trim().slice(0, 20);
+      } catch (e) {}
+      nomeInput.value = meuNome === "Visitante" ? "" : meuNome;
+      const minhaChegada = Date.now();
+      /* Estado do PRÓPRIO visitante — o jardim NUNCA é portão da página:
+         sem nome, sem vaga ou sem conexão, a visita continua completa,
+         só sem abelhinha própria.
+         participando=false  → fora (pulou o nome ou saiu da fila)
+         participando=true + além das vagas → na fila (não fala ainda)
+         participando=true + dentro das vagas → abelhinha pousada (fala) */
+      let tenhoNome = meuNome !== "Visitante";
+      let participando = tenhoNome;
+      let confirmouFila = false;
+      let euEstavaNaFila = false;
+      /* lista de presença: [{ id, nome, chegada }] — local ou via Supabase */
+      let visitantes = participando ? [{ id: meuId, nome: meuNome, chegada: minhaChegada }] : [];
+      let canalJardim = null; /* canal Supabase, quando conectado */
+      const balaoTimers = {};
+      const escolhaEl = document.getElementById("jardim-escolha");
+
+      function meuContexto(ordenados) {
+        const idx = ordenados.findIndex(function (v) { return v.id === meuId; });
+        return {
+          total: ordenados.length,
+          meuIndice: idx,
+          estouDentro: participando && idx >= 0 && idx < JARDIM_VAGAS,
+          estouNaFila: participando && idx >= JARDIM_VAGAS,
+          posFila: idx - JARDIM_VAGAS
+        };
+      }
+
+      function renderEscolha(ctx) {
+        escolhaEl.innerHTML = "";
+        if (!participando) {
+          const cheio = ctx.total >= JARDIM_VAGAS;
+          const p = document.createElement("p");
+          p.className = "escolha-txt";
+          p.textContent = tenhoNome
+            ? "Você está fora do jardim: visita livre, sem abelhinha — a página rola normalmente. Se mudar de ideia:"
+            : "Você ainda não tem abelhinha no jardim — e tudo bem: a visita segue normalmente, é só rolar pra baixo. Se quiser participar:";
+          escolhaEl.appendChild(p);
+          const botoes = document.createElement("div");
+          botoes.className = "escolha-botoes";
+          const b = document.createElement("button");
+          b.type = "button";
+          b.className = "escolha-btn";
+          b.textContent = cheio ? "Entrar na fila" : "Pousar no jardim";
+          b.addEventListener("click", entrarNoJardim);
+          botoes.appendChild(b);
+          escolhaEl.appendChild(botoes);
+          escolhaEl.classList.add("visivel");
+          return;
+        }
+        if (ctx.estouNaFila) {
+          const p = document.createElement("p");
+          p.className = "escolha-txt";
+          const forte = document.createElement("strong");
+          forte.textContent = "Você é o nº " + (ctx.posFila + 1) + " da fila.";
+          p.appendChild(forte);
+          p.appendChild(document.createTextNode(confirmouFila
+            ? " Você escolheu continuar na fila: quando uma vaga liberar, sua abelhinha pousa sozinha e o botão de falar libera."
+            : " Quem está na fila ainda não fala no jardim. Quando uma vaga liberar, sua abelhinha pousa e aí o botão de falar libera."));
+          escolhaEl.appendChild(p);
+          const botoes = document.createElement("div");
+          botoes.className = "escolha-botoes";
+          if (!confirmouFila) {
+            const bCont = document.createElement("button");
+            bCont.type = "button";
+            bCont.className = "escolha-btn";
+            bCont.textContent = "Continuar na fila";
+            bCont.addEventListener("click", function () { confirmouFila = true; renderJardim(); });
+            botoes.appendChild(bCont);
+          }
+          const bSair = document.createElement("button");
+          bSair.type = "button";
+          bSair.className = "escolha-btn secundario";
+          bSair.textContent = "Sair da fila";
+          bSair.addEventListener("click", sairDaFila);
+          botoes.appendChild(bSair);
+          escolhaEl.appendChild(botoes);
+          escolhaEl.classList.add("visivel");
+          return;
+        }
+        escolhaEl.classList.remove("visivel");
+      }
+
+      function entrarNoJardim() {
+        if (!tenhoNome) {
+          const novo = nomeInput.value.trim().slice(0, 20);
+          if (!novo) { avisarJardim("Escolhe um nome ali em cima primeiro — é com ele que sua abelhinha pousa."); nomeInput.focus(); return; }
+          if (temPalavrao(novo)) { avisarJardim("Sem palavrão no jardim — escolhe outro nome."); nomeInput.focus(); return; }
+          meuNome = novo;
+          tenhoNome = true;
+          try { window.localStorage.setItem("colmeia-visitante-nome", meuNome); } catch (e) {}
+          nomeBtn.textContent = "Trocar";
+        }
+        if (!visitantes.some(function (v) { return v.id === meuId; })) {
+          visitantes.push({ id: meuId, nome: meuNome, chegada: Date.now() });
+        }
+        participando = true;
+        confirmouFila = false;
+        if (canalJardim) { try { canalJardim.track({ nome: meuNome, chegada: minhaChegada }); } catch (e) {} }
+        renderJardim();
+      }
+
+      function sairDaFila() {
+        participando = false;
+        confirmouFila = false;
+        euEstavaNaFila = false;
+        visitantes = visitantes.filter(function (v) { return v.id !== meuId; });
+        if (canalJardim) { try { canalJardim.untrack(); } catch (e) {} }
+        renderJardim();
+        avisarJardim("Você saiu da fila. A visita continua normal, sem abelhinha — é só rolar a página.");
+      }
+
+      function avisarJardim(texto) {
+        jardimAviso.textContent = texto || "";
+        if (texto) setTimeout(function () { if (jardimAviso.textContent === texto) jardimAviso.textContent = ""; }, 4500);
+      }
+
+      function renderJardim() {
+        const ordenados = visitantes.slice().sort(function (a, b) { return a.chegada - b.chegada; });
+        const dentro = ordenados.slice(0, JARDIM_VAGAS);
+        const fila = ordenados.slice(JARDIM_VAGAS);
+        jardimContador.textContent = ordenados.length + (ordenados.length === 1 ? " visitante agora" : " visitantes agora") + " · " + JARDIM_VAGAS + " vagas no jardim";
+        const minhaPosFila = fila.findIndex(function (v) { return v.id === meuId; });
+        if (fila.length) {
+          jardimFilaEl.textContent = "Fila: " + fila.length + (fila.length === 1 ? " pessoa esperando" : " pessoas esperando") + " pra entrar no jardim" + (minhaPosFila >= 0 ? " — você é o nº " + (minhaPosFila + 1) + " da fila." : ".");
+          jardimFilaEl.classList.add("visivel");
+        } else {
+          jardimFilaEl.textContent = "";
+          jardimFilaEl.classList.remove("visivel");
+        }
+        /* estado do próprio visitante: escolha da fila + fala só de quem pousou */
+        const ctx = meuContexto(ordenados);
+        if (ctx.estouNaFila) euEstavaNaFila = true;
+        if (ctx.estouDentro && euEstavaNaFila) {
+          euEstavaNaFila = false;
+          confirmouFila = false;
+          avisarJardim("Sua abelhinha entrou no jardim! Agora você já pode falar por balãozinho.");
+        }
+        renderEscolha(ctx);
+        falaBtn.disabled = !ctx.estouDentro;
+        falaInput.disabled = !ctx.estouDentro;
+        falaInput.placeholder = ctx.estouDentro ? "Oi, pessoal!" : (ctx.estouNaFila ? "Na fila, ainda sem fala…" : "Pouse no jardim pra falar…");
+        jardimVagasEl.innerHTML = "";
+        for (let i = 0; i < JARDIM_VAGAS; i++) {
+          const v = dentro[i];
+          const vaga = document.createElement("div");
+          vaga.className = "vaga" + (v && v.id === meuId ? " eu" : "");
+          const f1 = document.createElement("span");
+          f1.className = "florzinha f1";
+          f1.textContent = "✿";
+          f1.setAttribute("aria-hidden", "true");
+          vaga.appendChild(f1);
+          const f2 = document.createElement("span");
+          f2.className = "florzinha f2";
+          f2.textContent = "✿";
+          f2.setAttribute("aria-hidden", "true");
+          vaga.appendChild(f2);
+          if (v) {
+            vaga.dataset.visitante = v.id;
+            if (v.id === meuId) {
+              const voce = document.createElement("span");
+              voce.className = "voce";
+              voce.textContent = "Você";
+              vaga.appendChild(voce);
+            }
+            const balao = document.createElement("span");
+            balao.className = "vaga-balao";
+            balao.id = "balao-" + v.id;
+            vaga.appendChild(balao);
+            const ab = document.createElement("div");
+            ab.className = "vaga-abelha";
+            ab.innerHTML = abelhaSVG((i % 7) * 0.35, { nome: v.nome, identidade: { cor: "#ffc400", simbolo: "•" } });
+            vaga.appendChild(ab);
+            const plaq = document.createElement("div");
+            plaq.className = "vaga-nome";
+            plaq.textContent = v.nome;
+            plaq.title = v.nome;
+            vaga.appendChild(plaq);
+          }
+          jardimVagasEl.appendChild(vaga);
+        }
+      }
+
+      function mostrarBalaoVisitante(id, texto) {
+        const balao = document.getElementById("balao-" + id);
+        if (!balao) return;
+        balao.textContent = texto;
+        balao.classList.add("visivel");
+        if (balaoTimers[id]) clearTimeout(balaoTimers[id]);
+        balaoTimers[id] = setTimeout(function () { balao.classList.remove("visivel"); }, 6000);
+      }
+
+      function definirMeuNome() {
+        const novo = nomeInput.value.trim().slice(0, 20);
+        if (!novo) { avisarJardim("Escreva um nome pra entrar no jardim."); nomeInput.focus(); return; }
+        if (temPalavrao(novo)) { avisarJardim("Sem palavrão no jardim — escolhe outro nome."); nomeInput.focus(); return; }
+        meuNome = novo;
+        tenhoNome = true;
+        participando = true;
+        try { window.localStorage.setItem("colmeia-visitante-nome", meuNome); } catch (e) {}
+        const eu = visitantes.filter(function (v) { return v.id === meuId; })[0];
+        if (eu) eu.nome = meuNome;
+        else visitantes.push({ id: meuId, nome: meuNome, chegada: minhaChegada });
+        nomeBtn.textContent = "Trocar";
+        renderJardim();
+        if (canalJardim) { try { canalJardim.track({ nome: meuNome, chegada: minhaChegada }); } catch (e) {} }
+        const ctx = meuContexto(visitantes.slice().sort(function (a, b) { return a.chegada - b.chegada; }));
+        avisarJardim(ctx.estouNaFila
+          ? meuNome + ", o jardim está cheio: você entrou na fila como nº " + (ctx.posFila + 1) + "."
+          : "Pronto, " + meuNome + "! Sua abelhinha é a do anel dourado, com a plaquinha “Você”.");
+      }
+      nomeBtn.addEventListener("click", definirMeuNome);
+      nomeInput.addEventListener("keydown", function (e) { if (e.key === "Enter") definirMeuNome(); });
+      if (meuNome !== "Visitante") nomeBtn.textContent = "Trocar";
+
+      /* ---------- balõezinhos: 30 caracteres, sem palavrão, 1 a cada 10s ----------
+         FILTRO ANTI-CHAVEAMENTO: o xingamento disfarçado (p.o.r.r.a, p o r r a,
+         c@r4lh0, paaau) é lido na forma LIMPA antes de comparar:
+         minúsculas, sem acento, leet traduzido (0→o, 1→i, 3→e, 4→a, 5→s, 7→t,
+         @→a, $→s, !→i entre letras), separadores removidos e repetições
+         colapsadas em 4 variantes. Comparação em duas vias: (a) palavra por
+         palavra (igualdade ou base + sufixo comum) e (b) mensagem inteira
+         concatenada — mas na via (b) só bloqueia se a sequência proibida
+         estiver DELIMITADA pelos disfarces (começa e termina em fronteira de
+         pedaço), nunca embutida numa palavra legítima maior: "Paulo",
+         "pauta" e "paulista" passam; "p o r r a" e "meu pau aqui" não. */
+      const PALAVROES = [
+        "porra", "caralho", "caralha", "merda", "merdinha", "bosta", "bostinha",
+        "puta", "puto", "putaria", "putinha", "putinho", "buceta", "bucetinha",
+        "xoxota", "xota", "piroca", "piroquinha", "rola", "rolinha", "pau",
+        "cu", "cuzao", "cusao", "cacete", "cacetao",
+        "foda", "fodase", "foder", "fodido", "fodida",
+        "arrombado", "arrombada", "fdp", "vtnc", "pqp", "vsf",
+        "viado", "veado", "boiola", "bicha", "biscate", "piranha",
+        "vagabundo", "vagabunda", "desgraca", "corno", "corna",
+        "otario", "idiota", "imbecil", "babaca", "trouxa",
+        "filhadaputa", "filhodaputa", "punheta", "siririca", "boquete",
+        "chupa", "chupador", "tesao", "tarado", "tarada", "porno", "sexo",
+        "vai se foder", "pau no cu", "tomar no cu", "vai tomar no cu"
+      ];
+      const SUFIXOS_FILTRO = ["", "s", "es", "ao", "aco", "ona", "inha", "inho", "ada", "ado", "uda", "udo", "eira", "eiro", "enta", "ento", "zinha", "zinho", "oes"];
+      function leetDe(ch, ant, prox) {
+        const dig = { "0": "o", "1": "i", "3": "e", "4": "a", "5": "s", "7": "t" };
+        if (dig[ch]) return dig[ch];
+        if (ch === "@" || ch === "$" || ch === "!") {
+          const viz = function (c) { return !!c && /[a-z0-9@$!]/.test(c); };
+          if (viz(ant) && viz(prox)) return ch === "@" ? "a" : (ch === "$" ? "s" : "i");
+        }
+        return "";
+      }
+      /* uma palavra crua vira sua forma limpa: só letras, leet traduzido */
+      function limparPalavra(bruta) { return limparPalavraModo(bruta, false); }
+      /* leitura flexível: @/$/! nas pontas da palavra também viram letra (f0d@ → foda) */
+      function limparPalavraFlex(bruta) { return limparPalavraModo(bruta, true); }
+      function limparPalavraModo(bruta, flex) {
+        const t = bruta.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        let out = "";
+        for (let i = 0; i < t.length; i++) {
+          const ch = t[i];
+          if (/[a-z]/.test(ch)) { out += ch; continue; }
+          if (flex && (ch === "@" || ch === "$" || ch === "!")) {
+            const viz = function (c) { return !!c && /[a-z0-9]/.test(c); };
+            if (viz(t[i - 1]) || viz(t[i + 1])) { out += ch === "@" ? "a" : (ch === "$" ? "s" : "i"); continue; }
+          }
+          out += leetDe(ch, t[i - 1], t[i + 1]);
+        }
+        return out;
+      }
+      /* variantes de repetição: crua · máx. 2 por letra · 3+ viram 1 · tudo vira 1 */
+      function varianteRepeticao(limpa, modo) {
+        if (modo === "cru") return limpa;
+        return limpa.replace(/(.)\1+/g, function (m, c) {
+          if (modo === "cT") return c;
+          if (modo === "c1") return m.length >= 3 ? c : m;
+          return m.length > 2 ? c + c : m; /* cap2 */
+        });
+      }
+      const MODOS_FILTRO = ["cru", "cap2", "c1", "cT"];
+      const FORMAS_FILTRO = {}; /* modo -> { conjunto, lista } já com sufixos */
+      MODOS_FILTRO.forEach(function (modo) {
+        const conjunto = {};
+        const lista = [];
+        PALAVROES.forEach(function (base) {
+          const baseLimpa = limparPalavra(base);
+          SUFIXOS_FILTRO.forEach(function (suf) {
+            const forma = varianteRepeticao(baseLimpa + suf, modo);
+            if (forma && !conjunto[forma]) { conjunto[forma] = true; lista.push(forma); }
+          });
+        });
+        FORMAS_FILTRO[modo] = { conjunto: conjunto, lista: lista };
+      });
+      function temPalavrao(txt) {
+        if (!txt) return false;
+        const pedacos = String(txt).split(/\s+/).filter(Boolean);
+        if (!pedacos.length) return false;
+        const limpos = pedacos.map(limparPalavra);
+        const limposFlex = pedacos.map(limparPalavraFlex);
+        /* via (a): palavra por palavra (leitura normal e flexível) */
+        for (let i = 0; i < limpos.length; i++) {
+          const candidatos = limpos[i] === limposFlex[i] ? [limpos[i]] : [limpos[i], limposFlex[i]];
+          for (let c = 0; c < candidatos.length; c++) {
+            if (!candidatos[c]) continue;
+            for (let m = 0; m < MODOS_FILTRO.length; m++) {
+              if (FORMAS_FILTRO[MODOS_FILTRO[m]].conjunto[varianteRepeticao(candidatos[c], MODOS_FILTRO[m])]) return true;
+            }
+          }
+        }
+        /* via (b): mensagem inteira concatenada, com fronteiras dos pedaços */
+        for (let m = 0; m < MODOS_FILTRO.length; m++) {
+          const modo = MODOS_FILTRO[m];
+          let concat = "";
+          const inicios = {}, fins = {};
+          limpos.forEach(function (lp) {
+            const v = varianteRepeticao(lp, modo);
+            if (!v) return;
+            inicios[concat.length] = true;
+            concat += v;
+            fins[concat.length] = true;
+          });
+          const formas = FORMAS_FILTRO[modo].lista;
+          for (let f = 0; f < formas.length; f++) {
+            const forma = formas[f];
+            if (forma.length < 2) continue;
+            let pos = concat.indexOf(forma);
+            while (pos >= 0) {
+              if (inicios[pos] && fins[pos + forma.length]) return true;
+              pos = concat.indexOf(forma, pos + 1);
+            }
+          }
+        }
+        return false;
+      }
+      let ultimoBalao = 0;
+      function falarNoJardim() {
+        /* participar é só de quem tem abelhinha pousada: fila e fora não falam */
+        const ctxFala = meuContexto(visitantes.slice().sort(function (a, b) { return a.chegada - b.chegada; }));
+        if (!ctxFala.estouDentro) {
+          avisarJardim(ctxFala.estouNaFila
+            ? "Na fila ainda não dá pra falar — sua fala libera quando sua abelhinha pousar."
+            : "Só fala no jardim quem tem abelhinha pousada. Pouse a sua pra participar.");
+          return;
+        }
+        const agora = Date.now();
+        if (agora - ultimoBalao < 10000) {
+          avisarJardim("Calma aí: um balãozinho a cada 10 segundos.");
+          return;
+        }
+        const texto = falaInput.value.trim().slice(0, 30);
+        if (!texto) { avisarJardim("Escreva uma mensagenzinha primeiro."); falaInput.focus(); return; }
+        if (temPalavrao(texto)) { avisarJardim("Sem palavrão no jardim — tenta de outro jeito."); return; }
+        ultimoBalao = agora;
+        mostrarBalaoVisitante(meuId, texto);
+        falaInput.value = "";
+        falaCont.textContent = "0/30";
+        if (canalJardim) {
+          try { canalJardim.send({ type: "broadcast", event: "fala", payload: { de: meuId, texto: texto } }); } catch (e) {}
+        }
+      }
+      falaBtn.addEventListener("click", falarNoJardim);
+      falaInput.addEventListener("keydown", function (e) { if (e.key === "Enter") falarNoJardim(); });
+      falaInput.addEventListener("input", function () { falaCont.textContent = falaInput.value.length + "/30"; });
+
+      renderJardim();
+
+      /* ---------- presença real via Supabase Realtime (se configurado) ---------- */
+      if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+        jardimStatus.textContent = "jardim conectando…";
+        const scriptSupa = document.createElement("script");
+        scriptSupa.async = true; /* carrega sem travar a cena; se o CDN falhar, o jardim segue local */
+        scriptSupa.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js";
+        scriptSupa.onload = function () {
+          try {
+            const cliente = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+            canalJardim = cliente.channel("jardim", { config: { presence: { key: meuId } } });
+            canalJardim
+              .on("presence", { event: "sync" }, function () {
+                const estadoPresenca = canalJardim.presenceState();
+                const lista = [];
+                Object.keys(estadoPresenca).forEach(function (chave) {
+                  (estadoPresenca[chave] || []).forEach(function (p) {
+                    lista.push({ id: chave, nome: (p && p.nome) || "Visitante", chegada: (p && p.chegada) || 0 });
+                  });
+                });
+                if (lista.length) { visitantes = lista; renderJardim(); }
+              })
+              .on("broadcast", { event: "fala" }, function (msg) {
+                const p = (msg && msg.payload) || {};
+                if (p.de && p.de !== meuId && typeof p.texto === "string" && !temPalavrao(p.texto)) {
+                  mostrarBalaoVisitante(p.de, p.texto.slice(0, 30));
+                }
+              })
+              .subscribe(function (status) {
+                if (status === "SUBSCRIBED") {
+                  jardimStatus.textContent = "jardim conectado — presença ao vivo ligada.";
+                  if (participando) canalJardim.track({ nome: meuNome, chegada: minhaChegada });
+                }
+              });
+          } catch (e) {
+            jardimStatus.textContent = "jardim conectando… (por enquanto, só você por aqui)";
+          }
+        };
+        scriptSupa.onerror = function () { jardimStatus.textContent = "jardim conectando… (por enquanto, só você por aqui)"; };
+        document.head.appendChild(scriptSupa);
+      } else {
+        jardimStatus.textContent = "jardim conectando… (por enquanto, o jardim mostra só você)";
+      }
     </script>
   </body>
 </html>
