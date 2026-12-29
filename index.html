@@ -1,0 +1,1169 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Colmeia Viva — Escritório 2D</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"] { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #141414;
+        --bg-2: #1b1812;
+        --linha: #3d3524;
+        --linha-forte: #57492a;
+        --mel: #ffc400;
+        --mel-escuro: #8a6d00;
+        --texto: #f6f0dd;
+        --texto-suave: #c9bc97;
+        --texto-fraco: #94876a;
+        --mesa: #5d4630;
+        --mesa-topo: #77593c;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; }
+      body {
+        background:
+          radial-gradient(1200px 500px at 50% -120px, rgba(255, 196, 0, 0.07), transparent 60%),
+          var(--bg);
+        color: var(--texto);
+        font-family: "Chakra Petch", system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .pagina { max-width: 1180px; margin: 0 auto; padding: 18px 14px 8px; }
+
+      .intro { display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: flex-end; justify-content: space-between; margin-bottom: 12px; }
+      .intro p { margin: 0; max-width: 56ch; font-size: 1.02rem; line-height: 1.45; color: var(--texto-suave); }
+      .intro p strong { color: var(--texto); }
+      .intro .dica { font-size: 0.86rem; color: var(--texto-fraco); }
+
+      /* ---------- barra ---------- */
+      .barra {
+        display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; justify-content: space-between;
+        background: var(--bg-2); border: 1px solid var(--linha); border-radius: 14px;
+        padding: 10px 14px; margin-bottom: 12px;
+      }
+      .legenda { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+      .legenda .titulo-legenda, .grupo-controle .rotulo { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--texto-fraco); margin-right: 2px; }
+      .leg-item { display: inline-flex; align-items: center; gap: 6px; font-size: 0.86rem; color: var(--texto-suave); padding: 4px 2px; }
+      .leg-item .qtd { color: var(--texto-fraco); font-family: "IBM Plex Mono", monospace; font-size: 0.78rem; }
+      .ponto { width: 11px; height: 11px; border-radius: 50%; flex: none; box-shadow: 0 0 0 2px rgba(0,0,0,0.35), 0 0 8px 0 currentColor; }
+      .ponto.piscando { animation: piscar 1s steps(2, start) infinite; }
+      @keyframes piscar { 50% { opacity: 0.12; } }
+
+      .controles { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; }
+      .grupo-controle { display: inline-flex; align-items: center; gap: 6px; }
+      .grupo-controle button {
+        min-width: 2.5rem; padding: 0 10px; border-radius: 9px; cursor: pointer;
+        background: #2a2517; color: var(--texto); border: 1px solid var(--linha-forte);
+        font-family: inherit; font-size: 0.9rem; font-weight: 600;
+      }
+      .grupo-controle button:hover { border-color: var(--mel); color: var(--mel); }
+      .grupo-controle button.ativo { background: var(--mel); color: #191204; border-color: var(--mel); }
+      .grupo-controle .nivel { font-family: "IBM Plex Mono", monospace; font-size: 0.85rem; color: var(--texto-suave); min-width: 3.2em; text-align: center; }
+      #btn-live { background: #3a1420; border-color: #7a2436; color: #ffd9de; }
+      #btn-live:hover { border-color: #e5484d; color: #fff; }
+      #btn-live .rec { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #e5484d; margin-right: 7px; animation: piscar 1.6s ease-in-out infinite; }
+
+      /* ---------- cena ---------- */
+      .viewport {
+        position: relative;
+        overflow: auto; border: 1px solid var(--linha); border-radius: 18px;
+        background:
+          repeating-linear-gradient(0deg, rgba(255,196,0,0.025) 0 1px, transparent 1px 44px),
+          repeating-linear-gradient(90deg, rgba(255,196,0,0.025) 0 1px, transparent 1px 44px),
+          #100e0a;
+        scrollbar-color: var(--linha-forte) transparent;
+      }
+      .ao-vivo {
+        position: absolute; top: 10px; right: 10px; z-index: 70;
+        display: inline-flex; gap: 7px; align-items: center;
+        background: rgba(10, 8, 4, 0.8); border: 1px solid rgba(255,255,255,0.16);
+        padding: 6px 12px; border-radius: 999px;
+        font-weight: 700; letter-spacing: 0.14em; font-size: 0.76rem; color: #fff;
+        pointer-events: none;
+      }
+      .ao-vivo .rec { width: 9px; height: 9px; border-radius: 50%; background: #e5484d; animation: piscar 1.6s ease-in-out infinite; }
+      #palco { position: relative; }
+      #cena {
+        position: relative;
+        width: 1080px; transform-origin: top left;
+        display: grid; gap: 12px; padding: 14px;
+        grid-template-columns: repeat(12, 1fr);
+        grid-template-areas:
+          "quadro quadro quadro quadro presidencia presidencia presidencia presidencia presidencia reuniao reuniao reuniao"
+          "qa qa qa qa producao producao producao producao producao producao producao producao"
+          "pesquisa pesquisa pesquisa pesquisa financeiro financeiro financeiro financeiro academia academia academia academia"
+          "sistema sistema sistema sistema sistema sistema sistema sistema sistema sistema sistema sistema";
+        --ceu1: #8ec9e8; --ceu2: #ffe9b0; --luz: rgba(255, 214, 130, 0.05);
+      }
+      #cena[data-periodo="tarde"] { --ceu1: #f2a65e; --ceu2: #f7d08a; --luz: rgba(255, 150, 60, 0.10); }
+      #cena[data-periodo="noite"] { --ceu1: #0b1026; --ceu2: #27356b; --luz: rgba(6, 8, 32, 0.34); }
+      #cena[data-formato="retrato"] {
+        width: 620px;
+        grid-template-columns: repeat(6, 1fr);
+        grid-template-areas:
+          "presidencia presidencia presidencia presidencia presidencia presidencia"
+          "producao producao producao producao producao producao"
+          "qa qa qa qa qa qa"
+          "quadro quadro quadro quadro quadro quadro"
+          "reuniao reuniao reuniao reuniao reuniao reuniao"
+          "pesquisa pesquisa pesquisa pesquisa pesquisa pesquisa"
+          "financeiro financeiro financeiro financeiro financeiro financeiro"
+          "academia academia academia academia academia academia"
+          "sistema sistema sistema sistema sistema sistema";
+      }
+      .luz-ambiente { position: absolute; inset: 0; background: var(--luz); pointer-events: none; z-index: 60; transition: background 1.2s ease; border-radius: 4px; }
+      #abelhas { position: absolute; inset: 0; z-index: 30; pointer-events: none; }
+
+      .sala {
+        border: 2px solid var(--linha-forte); border-radius: 14px;
+        background: var(--piso, #1e1a12);
+        padding: 12px 12px 14px; position: relative;
+        box-shadow: inset 0 0 0 4px rgba(0,0,0,0.18);
+        min-width: 0; overflow: hidden;
+      }
+      .sala > h2 {
+        margin: 0 0 8px; font-size: 0.92rem; font-weight: 700; letter-spacing: 0.05em;
+        text-transform: uppercase; color: var(--mel);
+        display: flex; align-items: center; gap: 8px; position: relative; z-index: 2;
+      }
+      .sala > h2::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--linha-forte), transparent); }
+      .sala .sub { margin: -4px 0 10px; font-size: 0.82rem; color: var(--texto-fraco); position: relative; z-index: 2; }
+
+      /* decoração */
+      .decor { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; position: relative; z-index: 1; flex-wrap: wrap; }
+      .janela {
+        width: 56px; height: 42px; border-radius: 5px; flex: none;
+        border: 3px solid #3a2f1c; background: linear-gradient(180deg, var(--ceu1), var(--ceu2));
+        position: relative; transition: background 1.2s ease;
+        box-shadow: inset 0 0 0 1px rgba(0,0,0,0.25);
+      }
+      .janela::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 3px; margin-left: -1.5px; background: #3a2f1c; }
+      .janela::after { content: ""; position: absolute; top: 50%; left: 0; right: 0; height: 3px; margin-top: -1.5px; background: #3a2f1c; }
+      #cena[data-periodo="noite"] .janela {
+        background:
+          radial-gradient(circle at 76% 24%, #f5efce 0 5px, transparent 6.5px),
+          radial-gradient(circle at 22% 60%, #ffffff 0 1.2px, transparent 2px),
+          radial-gradient(circle at 55% 38%, #ffffff 0 1px, transparent 1.8px),
+          linear-gradient(180deg, var(--ceu1), var(--ceu2));
+      }
+      .quadro-parede {
+        width: 40px; height: 32px; border-radius: 3px; flex: none;
+        border: 3px solid #6b5322; background: #241c0d;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .luminaria {
+        width: 17px; height: 17px; border-radius: 50%; flex: none; margin-top: 4px;
+        background: radial-gradient(circle at 40% 35%, #6e6250, #3d372c);
+        transition: all 1.2s ease;
+      }
+      #cena[data-periodo="noite"] .luminaria {
+        background: radial-gradient(circle at 45% 40%, #fff3c4, #ffc400 70%);
+        box-shadow: 0 0 26px 12px rgba(255, 196, 0, 0.4);
+      }
+      .planta { position: absolute; bottom: 6px; width: 26px; height: 32px; z-index: 1; pointer-events: none; }
+      .planta.esq { left: 6px; } .planta.dir { right: 6px; }
+      .tapete {
+        position: absolute; left: 50%; bottom: 8px; transform: translateX(-50%);
+        width: 72%; height: 30px; border-radius: 50%; z-index: 0; pointer-events: none;
+        background:
+          repeating-linear-gradient(90deg, rgba(255,196,0,0.13) 0 10px, rgba(122,20,32,0.20) 10px 20px);
+        border: 1px solid rgba(0,0,0,0.35);
+      }
+
+      /* móveis: mesa + plaquinha (a abelhinha anda por cima) */
+      .mesas { display: flex; flex-wrap: wrap; gap: 16px 10px; justify-content: center; position: relative; z-index: 2; }
+      .movel { width: 118px; display: flex; flex-direction: column; align-items: center; padding-top: 52px; }
+      .mesa {
+        width: 96px; height: 26px; border-radius: 6px; flex: none;
+        background: linear-gradient(180deg, var(--mesa-topo), var(--mesa));
+        border: 1px solid rgba(0,0,0,0.5); position: relative;
+        box-shadow: 0 5px 8px -4px rgba(0,0,0,0.6);
+      }
+      .mesa::before {
+        content: ""; position: absolute; left: 34%; top: -10px; transform: translateX(-50%);
+        width: 30px; height: 12px; border-radius: 3px 3px 0 0;
+        background: #0d0d0d; border: 1px solid #000;
+        box-shadow: inset 0 3px 0 0 rgba(255,196,0,0.55);
+      }
+      .xicara {
+        position: absolute; right: 12px; top: -6px; width: 11px; height: 9px;
+        background: #f3ead2; border-radius: 2px 2px 4px 4px; border: 1px solid rgba(0,0,0,0.35);
+      }
+      .xicara::after {
+        content: ""; position: absolute; right: -5px; top: 1px; width: 5px; height: 5px;
+        border: 1.6px solid #f3ead2; border-left: none; border-radius: 0 4px 4px 0;
+      }
+      .plaquinha {
+        margin-top: 7px; width: 100%; text-align: center;
+        background: #171410; border: 1px solid var(--linha); border-radius: 9px; padding: 5px 4px 6px;
+      }
+      .plaquinha .nome { display: block; font-size: 0.82rem; font-weight: 700; line-height: 1.15; color: var(--texto); }
+      .plaquinha .estado { display: inline-flex; align-items: center; gap: 5px; margin-top: 3px; font-size: 0.72rem; color: var(--texto-suave); }
+      .plaquinha .estado .ponto { width: 8px; height: 8px; }
+
+      /* abelhinha móvel */
+      .abelha-movel {
+        position: absolute; width: 60px; padding: 0; margin: 0;
+        background: none; border: none; cursor: pointer; pointer-events: auto;
+        display: flex; flex-direction: column; align-items: center;
+        transition-property: left, top; transition-timing-function: ease-in-out;
+      }
+      .abelha-movel:focus-visible { outline: 2px solid var(--mel); outline-offset: 2px; border-radius: 10px; }
+      .abelha-movel svg { width: 52px; height: 60px; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.45)); animation: flutuar 3.2s ease-in-out infinite; }
+      .abelha-movel.andando svg { animation: andar 0.45s ease-in-out infinite; }
+      @keyframes flutuar { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+      @keyframes andar { 0%, 100% { transform: rotate(-5deg) translateY(0); } 50% { transform: rotate(5deg) translateY(-3px); } }
+      .balao {
+        position: absolute; bottom: calc(100% + 4px); left: 50%;
+        transform: translateX(-50%) scale(0.7); transform-origin: bottom center;
+        background: #fff8e6; color: #2a2008; font-family: "Chakra Petch", sans-serif;
+        font-size: 0.72rem; font-weight: 600; line-height: 1.2;
+        padding: 5px 9px; border-radius: 10px; white-space: nowrap;
+        opacity: 0; transition: opacity 0.25s ease, transform 0.25s ease;
+        pointer-events: none; box-shadow: 0 4px 10px rgba(0,0,0,0.4); z-index: 6;
+      }
+      .balao::after {
+        content: ""; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+        border: 5px solid transparent; border-top-color: #fff8e6;
+      }
+      .balao.visivel { opacity: 1; transform: translateX(-50%) scale(1); }
+
+      /* quadro de avisos */
+      .quadro-lista { display: flex; flex-direction: column; gap: 9px; position: relative; z-index: 2; }
+      .aviso {
+        background: #f7ecd2; color: #2e2410; border-radius: 4px; padding: 9px 11px 9px 26px;
+        font-size: 0.88rem; font-weight: 600; line-height: 1.35; position: relative;
+        box-shadow: 0 4px 8px -4px rgba(0,0,0,0.55); transform: rotate(-0.6deg);
+      }
+      .aviso:nth-child(2) { transform: rotate(0.5deg); background: #fdeed3; }
+      .aviso:nth-child(3) { transform: rotate(-0.3deg); }
+      .aviso::before {
+        content: ""; position: absolute; left: 9px; top: 9px; width: 9px; height: 9px; border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #ffe27a, var(--mel) 55%, var(--mel-escuro));
+        box-shadow: 0 1px 2px rgba(0,0,0,0.5);
+      }
+      .aviso .tipo { display: block; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: #8a6d00; margin-bottom: 2px; }
+
+      /* fila de QA */
+      .fila { display: flex; flex-direction: column; gap: 8px; position: relative; z-index: 2; }
+      .fila-item {
+        display: flex; align-items: center; gap: 9px;
+        background: #171410; border: 1px dashed var(--linha-forte); border-radius: 10px; padding: 8px 10px;
+        font-size: 0.86rem; color: var(--texto-suave); line-height: 1.3;
+      }
+      .fila-item .selo {
+        flex: none; font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase;
+        color: #0f0e0a; background: var(--mel); border-radius: 999px; padding: 3px 8px;
+      }
+      .fila-vazia { font-size: 0.86rem; color: var(--texto-fraco); }
+
+      /* sala de reunião */
+      .relogio {
+        font-family: "IBM Plex Mono", monospace; font-size: 1.9rem; font-weight: 600; color: var(--mel);
+        text-align: center; letter-spacing: 0.04em; line-height: 1; position: relative; z-index: 2;
+        background: #100d07; border: 1px solid var(--linha-forte); border-radius: 10px; padding: 10px 6px;
+      }
+      .reuniao-info { margin-top: 10px; font-size: 0.88rem; color: var(--texto-suave); line-height: 1.4; text-align: center; position: relative; z-index: 2; }
+      .reuniao-info strong { color: var(--texto); display: block; font-size: 0.98rem; }
+      .reuniao-info .periodo { display: block; margin-top: 6px; font-size: 0.78rem; color: var(--texto-fraco); }
+      .mesa-reuniao {
+        margin: 12px auto 2px; width: 78%; height: 34px; border-radius: 50%; position: relative; z-index: 1;
+        background: radial-gradient(ellipse at 50% 35%, var(--mesa-topo), var(--mesa));
+        border: 1px solid rgba(0,0,0,0.5);
+      }
+
+      /* academia */
+      .escada { display: flex; align-items: flex-end; gap: 6px; margin-top: 6px; position: relative; z-index: 2; }
+      .degrau {
+        flex: 1; border-radius: 7px 7px 0 0; text-align: center;
+        background: linear-gradient(180deg, #2c2517, #211c11);
+        border: 1px solid var(--linha-forte); border-bottom: none;
+        padding: 7px 2px 6px; display: flex; flex-direction: column; justify-content: flex-start; gap: 2px;
+      }
+      .degrau .faixa-nome { font-size: 0.74rem; font-weight: 700; color: var(--texto); line-height: 1.15; }
+      .degrau .faixa-num { font-family: "IBM Plex Mono", monospace; font-size: 0.68rem; color: var(--mel); }
+      .degrau.topo { background: linear-gradient(180deg, rgba(255,196,0,0.28), rgba(255,196,0,0.08)); border-color: var(--mel); }
+      .degrau.topo .faixa-nome { color: var(--mel); }
+
+      /* ---------- ticker ---------- */
+      .ticker-wrap {
+        margin-top: 10px; background: #0d0b07; border: 1px solid var(--linha); border-radius: 12px;
+        overflow: hidden; display: flex; align-items: stretch;
+      }
+      .ticker-rotulo {
+        flex: none; display: flex; align-items: center; padding: 0 12px;
+        background: var(--mel); color: #191204; font-weight: 700; font-size: 0.72rem;
+        letter-spacing: 0.1em; text-transform: uppercase;
+      }
+      .ticker { overflow: hidden; flex: 1; display: flex; align-items: center; }
+      .ticker-trilha { display: inline-flex; white-space: nowrap; animation: rolar 45s linear infinite; will-change: transform; }
+      .ticker-trilha .ev { padding: 9px 0; font-size: 0.88rem; color: var(--texto-suave); }
+      .ticker-trilha .sep { color: var(--mel); padding: 9px 16px; font-size: 0.88rem; }
+      @keyframes rolar { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+      /* ---------- painel de detalhes ---------- */
+      .painel {
+        position: fixed; z-index: 90; background: #1f1a10; border: 1px solid var(--linha-forte);
+        box-shadow: 0 24px 60px -12px rgba(0,0,0,0.8);
+        padding: 20px; display: none;
+      }
+      .painel.aberto { display: block; }
+      @media (min-width: 760px) {
+        .painel { top: 0; right: 0; width: 350px; height: 100dvh; border-width: 0 0 0 1px; overflow-y: auto; }
+      }
+      @media (max-width: 759px) {
+        .painel { left: 0; right: 0; bottom: 0; max-height: 72dvh; overflow-y: auto; border-radius: 20px 20px 0 0; border-width: 1px 0 0; padding-bottom: max(20px, env(safe-area-inset-bottom, 0px)); }
+      }
+      .painel .fechar {
+        position: absolute; top: 12px; right: 12px; width: 2.5rem; height: 2.5rem; border-radius: 10px;
+        background: #2a2517; color: var(--texto); border: 1px solid var(--linha-forte); cursor: pointer; font-size: 1.05rem; line-height: 1;
+      }
+      .painel .fechar:hover { border-color: var(--mel); color: var(--mel); }
+      .painel .cab { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; padding-right: 2.6rem; }
+      .painel .cab svg { width: 58px; height: 67px; filter: drop-shadow(0 4px 5px rgba(0,0,0,0.45)); }
+      .painel h3 { margin: 0; font-size: 1.35rem; line-height: 1.15; }
+      .painel .setor { color: var(--texto-fraco); font-size: 0.86rem; margin-top: 2px; }
+      .painel dl { margin: 0; display: grid; gap: 12px; }
+      .painel dt { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.09em; text-transform: uppercase; color: var(--texto-fraco); margin-bottom: 3px; }
+      .painel dd { margin: 0; font-size: 0.98rem; line-height: 1.45; color: var(--texto); }
+      .painel .estado-grande { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; }
+      .painel .estado-grande .ponto { width: 13px; height: 13px; }
+      .painel .estado-desc { color: var(--texto-suave); font-size: 0.88rem; margin-top: 4px; }
+
+      /* ---------- rodapé ---------- */
+      footer { padding: 16px 4px 26px; }
+      footer p {
+        margin: 0; font-size: 0.9rem; line-height: 1.55; color: var(--texto-suave);
+        border-left: 3px solid var(--mel); padding-left: 12px; max-width: 78ch;
+      }
+
+      /* ---------- modo live ---------- */
+      #sair-live {
+        display: none; position: fixed; top: 10px; left: 10px; z-index: 80;
+        padding: 0 14px; border-radius: 999px; cursor: pointer;
+        background: rgba(20, 17, 10, 0.94); color: var(--texto);
+        border: 1px solid var(--linha-forte); font-family: inherit; font-weight: 600; font-size: 0.85rem;
+      }
+      #sair-live:hover { border-color: var(--mel); color: var(--mel); }
+      body.modo-live .intro, body.modo-live .barra, body.modo-live footer { display: none; }
+      body.modo-live .pagina { max-width: none; padding: 0; }
+      body.modo-live .viewport {
+        position: fixed; inset: 0; z-index: 50;
+        border: none; border-radius: 0;
+        display: flex; justify-content: center; align-items: flex-start;
+      }
+      body.modo-live .ticker-wrap {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+        margin-top: 0; border-radius: 0; border-width: 1px 0 0;
+      }
+      body.modo-live #sair-live { display: block; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .abelha-movel svg, .abelha-movel.andando svg { animation: none; }
+        .abelha-movel { transition: none; }
+        .ticker-trilha { animation: none; }
+        .ponto.piscando, .ao-vivo .rec, #btn-live .rec { animation: none; opacity: 0.6; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="pagina">
+      <div class="intro">
+        <p><strong>O escritório da Colmeia, visto de cima — e ao vivo.</strong> As abelhinhas trabalham, passeiam entre as salas e mostram o que estão fazendo. Toque numa abelhinha para ver a ficha dela.</p>
+        <p class="dica">No celular: arraste para passear pelo escritório e use o zoom. Para transmitir, use o Modo Live.</p>
+      </div>
+
+      <div class="barra">
+        <div class="legenda" id="legenda" aria-label="Legenda dos estados"></div>
+        <div class="controles">
+          <div class="grupo-controle" aria-label="Formato da cena">
+            <span class="rotulo">Formato</span>
+            <button type="button" id="fmt-paisagem" class="ativo">16:9</button>
+            <button type="button" id="fmt-retrato">9:16</button>
+          </div>
+          <div class="grupo-controle" aria-label="Controles de zoom da cena">
+            <span class="rotulo">Zoom</span>
+            <button type="button" id="zoom-menos" aria-label="Diminuir zoom">−</button>
+            <span class="nivel" id="zoom-nivel">100%</span>
+            <button type="button" id="zoom-mais" aria-label="Aumentar zoom">+</button>
+            <button type="button" id="zoom-caber">Caber na tela</button>
+          </div>
+          <div class="grupo-controle">
+            <button type="button" id="btn-live"><span class="rec"></span>Modo Live</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="viewport" id="viewport">
+        <div class="ao-vivo" aria-hidden="true"><span class="rec"></span>AO VIVO</div>
+        <div id="palco">
+          <div id="cena" data-periodo="manha" data-formato="paisagem" role="group" aria-label="Escritório da Colmeia em vista de cima"></div>
+        </div>
+      </div>
+
+      <div class="ticker-wrap" aria-label="Últimas atividades da Colmeia">
+        <div class="ticker-rotulo">Na Colmeia agora</div>
+        <div class="ticker"><div class="ticker-trilha" id="ticker-trilha"></div></div>
+      </div>
+
+      <footer>
+        <p>Retrato v1 — os estados exibidos são o retrato de hoje montado do desenho do sistema; a ligação automática com os arquivos de estado vivos de cada setor é o próximo passo. A arquitetura já é a final: um estado único alimenta a cena inteira.</p>
+      </footer>
+    </div>
+
+    <button type="button" id="sair-live">Sair do Modo Live</button>
+    <aside class="painel" id="painel" aria-live="polite" aria-label="Detalhes da abelhinha selecionada"></aside>
+
+    <script>
+      /* =====================================================================
+         ESTADO ÚNICO — FONTE DA VERDADE DA CENA
+         ---------------------------------------------------------------------
+         Tudo o que aparece neste escritório nasce deste objeto: as salas,
+         a decoração, as mesas, as abelhinhas (e as falas e os passeios
+         delas), o quadro de avisos, a fila de QA, a academia, a sala de
+         reunião e o letreiro de atividades. Nenhum elemento visual existe
+         fora daqui. Para mudar a cena inteira, muda-se só este JSON.
+         ===================================================================== */
+      const ESTADO = {
+        vocabulario: {
+          "Focado":         { cor: "#2fbf5a", descricao: "Trabalhando agora na tarefa principal do setor." },
+          "Ocioso":         { cor: "#9a917e", descricao: "Sem tarefa no momento, pronto para receber trabalho." },
+          "Bloqueado":      { cor: "#e5484d", descricao: "Travado, esperando algo de fora para continuar." },
+          "Sobrecarregado": { cor: "#f0762a", descricao: "Tarefa demais ao mesmo tempo — precisa de alívio ou de ajuda." },
+          "Esperando":      { cor: "#3e8ef7", descricao: "Na fila, aguardando a sua vez ou uma entrega de outro setor." },
+          "Recuperando":    { cor: "#a35cf5", descricao: "Voltando de uma falha, se reorganizando." },
+          "Degradado":      { cor: "#7a1420", descricao: "Funcionando mal — precisa de atenção imediata.", pisca: true }
+        },
+        eventos: [
+          "Veredito aprovou um vídeo",
+          "Dólar registrou uma venda",
+          "Trama revisou um roteiro",
+          "Gêmeos concluíram uma conferência de QC",
+          "Transpasse Prime × 2.0 confirmado com prova no Drive",
+          "Norma concluiu uma auditoria de setor",
+          "Crachá registrou uma evolução de faixa",
+          "Arsenal preparou uma ferramenta nova",
+          "Atlas atualizou o mapa do microverso"
+        ],
+        destinos: [
+          { sala: "reuniao",   falaIda: "indo pra reunião…",      falaChegada: "no standup…" },
+          { sala: "quadro",    falaIda: "indo ver o quadro…",     falaChegada: "lendo o quadro…" },
+          { sala: "qa",        falaIda: "indo pra sala de QA…",   falaChegada: "levando item pro selo…" },
+          { sala: "academia",  falaIda: "indo treinar…",          falaChegada: "treinando na academia…" }
+        ],
+        salas: [
+          {
+            id: "quadro", area: "quadro", titulo: "Quadro da Colmeia", tipo: "quadro",
+            decor: { janelas: 1, quadros: 1, plantas: 1 },
+            avisos: [
+              { tipo: "Meta do dia", texto: "Produção dos 3 canais BR" },
+              { tipo: "Handoff", texto: "Transpasse Prime × 2.0 — prova no Drive" },
+              { tipo: "Prateleira", texto: "Prateleira Colmeia: 12 produtos" }
+            ]
+          },
+          {
+            id: "presidencia", area: "presidencia", titulo: "Presidência", tipo: "mesas", piso: "#26200f",
+            decor: { janelas: 2, quadros: 1, plantas: 2, luminarias: 1, tapete: true },
+            robos: [
+              { nome: "Veredito", apelido: "Vero", funcao: "Presidente da Colmeia: audita tudo o que os setores fazem e, aprovado, manda executar.", faixa: "Presidente", estado: "Focado",
+                falas: ["auditando um vídeo…", "conferindo o selo…"] }
+            ]
+          },
+          {
+            id: "reuniao", area: "reuniao", titulo: "Sala de Reunião", tipo: "reuniao",
+            decor: { janelas: 2, plantas: 1, luminarias: 1, tapete: true },
+            proximaReuniao: "Standup da Colmeia"
+          },
+          {
+            id: "qa", area: "qa", titulo: "Sala de QA / Veredito", tipo: "qa",
+            subtitulo: "Nada sai da Colmeia sem passar pela conferência e receber o selo.",
+            decor: { quadros: 1, plantas: 1 },
+            fila: [
+              { item: "Vídeo aguardando conferência e selo de IA", situacao: "Aguardando selo" },
+              { item: "Criativo aguardando conferência", situacao: "Aguardando selo" },
+              { item: "Publicação aguardando checagem anti-duplicado", situacao: "Aguardando selo" }
+            ]
+          },
+          {
+            id: "producao", area: "producao", titulo: "Produção de Vídeo", tipo: "mesas", piso: "#1e1a12",
+            decor: { janelas: 1, plantas: 2, luminarias: 1, tapete: true },
+            robos: [
+              { nome: "Trama", funcao: "Cuida da qualidade do conteúdo: história, gancho e roteiro dos vídeos.", estado: "Esperando",
+                falas: ["conferindo roteiro…", "ajustando o gancho…"] },
+              { nome: "Gêmeos", funcao: "QC dos vídeos: assiste, confere e aponta o que precisa corrigir antes do selo.", estado: "Esperando",
+                falas: ["assistindo ao vídeo…", "conferindo o QC…"] },
+              { nome: "Arquiteto", funcao: "Produtor de robôs: desenha e monta novas abelhinhas para a Colmeia.", estado: "Esperando",
+                falas: ["desenhando uma abelhinha…", "montando um robô novo…"] }
+            ]
+          },
+          {
+            id: "pesquisa", area: "pesquisa", titulo: "Pesquisa e Ferramentas", tipo: "mesas", piso: "#1c1a13",
+            decor: { janelas: 1, quadros: 2, plantas: 1 },
+            robos: [
+              { nome: "Arsenal", funcao: "Guarda e prepara as ferramentas e os recursos que a produção usa.", estado: "Ocioso",
+                falas: ["organizando ferramentas…", "preparando o arsenal…"] },
+              { nome: "Atlas", funcao: "Comandante do microverso: organiza os setores e o mapa do sistema.", estado: "Esperando",
+                falas: ["atualizando o mapa…", "organizando os setores…"] },
+              { nome: "Juiz das Ideias", funcao: "Avalia as ideias que chegam e decide quais merecem virar produção.", estado: "Ocioso",
+                falas: ["avaliando uma ideia…", "lendo propostas…"] }
+            ]
+          },
+          {
+            id: "financeiro", area: "financeiro", titulo: "Financeiro", tipo: "mesas", piso: "#201b10",
+            decor: { quadros: 1, plantas: 1, luminarias: 1 },
+            robos: [
+              { nome: "Dólar", funcao: "Chefe de receita da Colmeia: comanda a geração de dinheiro.", estado: "Esperando",
+                falas: ["acompanhando a receita…", "postando no canal…"] },
+              { nome: "Banco Central", funcao: "Controla os custos e para onde o dinheiro da Colmeia vai.", estado: "Ocioso",
+                falas: ["conferindo os custos…", "fechando as contas…"] }
+            ]
+          },
+          {
+            id: "academia", area: "academia", titulo: "Academia — evolução das abelhinhas", tipo: "academia",
+            decor: { plantas: 2, quadros: 1 },
+            faixas: ["Aprendiz", "Operária", "Especialista", "Mestra", "Lendária"]
+          },
+          {
+            id: "sistema", area: "sistema", titulo: "Sistema e Vigias", tipo: "mesas", piso: "#1a1712",
+            decor: { janelas: 1, plantas: 2, luminarias: 1, tapete: true },
+            robos: [
+              { nome: "Norma", funcao: "Auditoria: confere se cada setor está seguindo as regras da casa.", estado: "Esperando",
+                falas: ["auditando um setor…", "conferindo as regras…"] },
+              { nome: "Grigori", funcao: "Vigia do sistema: quando alerta, a causa do problema é resolvida, não só o sintoma.", estado: "Esperando",
+                falas: ["vigiando o sistema…", "de olho nos alertas…"] },
+              { nome: "Ralo", funcao: "Vigia a perda de informação: aponta onde um dado se perde entre um setor e outro.", estado: "Ocioso",
+                falas: ["procurando vazamento de dado…", "checando as passagens…"] },
+              { nome: "Apoliom", funcao: "Vigia do auditor: confere o trabalho de quem confere.", estado: "Ocioso",
+                falas: ["conferindo a auditoria…", "revisando o revisor…"] },
+              { nome: "Crachá", funcao: "RH e evolução: cuida das abelhinhas e acompanha a subida de faixa de cada uma.", estado: "Esperando",
+                falas: ["atualizando crachás…", "acompanhando evoluções…"] },
+              { nome: "Corretor do Presidente", funcao: "Setor corretor do presidente: revisa e corrige o que chega à Presidência.", estado: "Esperando",
+                falas: ["revisando pro presidente…", "corrigindo um relatório…"] },
+              { nome: "Melhorador", funcao: "Melhoria contínua: transforma erros e lições em ajustes no sistema.", estado: "Ocioso",
+                falas: ["anotando uma lição…", "ajustando o sistema…"] }
+            ]
+          }
+        ]
+      };
+      /* =================== FIM DO ESTADO ÚNICO =================== */
+
+      const cena = document.getElementById("cena");
+      const palco = document.getElementById("palco");
+      const viewport = document.getElementById("viewport");
+      const painel = document.getElementById("painel");
+      const salasPorId = {};
+      const moveisPorNome = {};
+      const abelhas = [];
+
+      function pontoHTML(estado) {
+        const v = ESTADO.vocabulario[estado];
+        const span = document.createElement("span");
+        span.className = "ponto" + (v.pisca ? " piscando" : "");
+        span.style.background = v.cor;
+        span.style.color = v.cor;
+        return span;
+      }
+
+      function abelhaSVG(atraso) {
+        return '' +
+        '<svg style="animation-delay:' + atraso + 's" viewBox="0 0 52 62" aria-hidden="true" focusable="false">' +
+          '<ellipse cx="41" cy="22" rx="8" ry="4.5" transform="rotate(-32 41 22)" fill="rgba(235,244,255,0.85)"/>' +
+          '<ellipse cx="11" cy="22" rx="8" ry="4.5" transform="rotate(32 11 22)" fill="rgba(235,244,255,0.6)"/>' +
+          '<line x1="21" y1="9" x2="16" y2="2" stroke="#141210" stroke-width="2" stroke-linecap="round"/>' +
+          '<line x1="31" y1="9" x2="36" y2="2" stroke="#141210" stroke-width="2" stroke-linecap="round"/>' +
+          '<circle cx="15.5" cy="2" r="1.8" fill="#141210"/><circle cx="36.5" cy="2" r="1.8" fill="#141210"/>' +
+          '<ellipse cx="26" cy="36" rx="14.5" ry="18" fill="#ffc400"/>' +
+          '<path d="M13.5 30 Q26 36.5 38.5 30 L38.5 36 Q26 42.5 13.5 36 Z" fill="#20180a"/>' +
+          '<path d="M14.5 41 Q26 47 37.5 41 L37 46.5 Q26 52 15 46.5 Z" fill="#20180a"/>' +
+          '<circle cx="26" cy="15" r="8" fill="#241c0d"/>' +
+          '<circle cx="23.2" cy="14" r="1.6" fill="#fff6d8"/><circle cx="28.8" cy="14" r="1.6" fill="#fff6d8"/>' +
+          '<path d="M23 18.5 Q26 20.5 29 18.5" stroke="#ffc400" stroke-width="1.4" fill="none" stroke-linecap="round"/>' +
+        '</svg>';
+      }
+
+      function plantaSVG() {
+        return '' +
+        '<svg class="planta-svg" viewBox="0 0 26 32" width="26" height="32" aria-hidden="true" focusable="false">' +
+          '<path d="M13 16 C10 8 4 6 2 7 C3 13 8 16 13 16 Z" fill="#3f7a3a"/>' +
+          '<path d="M13 16 C16 7 22 5 24 6 C23 13 18 16 13 16 Z" fill="#4c8a44"/>' +
+          '<path d="M13 17 C13 10 13 5 13 3" stroke="#4c8a44" stroke-width="2" fill="none"/>' +
+          '<path d="M6 18 L20 18 L18 31 L8 31 Z" fill="#8a4b2a"/>' +
+          '<rect x="5" y="16" width="16" height="3.5" rx="1" fill="#a05a33"/>' +
+        '</svg>';
+      }
+
+      function favoSVG() {
+        return '' +
+        '<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false">' +
+          '<path d="M12 2 L20 6.5 V17.5 L12 22 L4 17.5 V6.5 Z" fill="none" stroke="#ffc400" stroke-width="1.8"/>' +
+          '<circle cx="12" cy="12" r="3" fill="#ffc400"/>' +
+        '</svg>';
+      }
+
+      function renderDecor(sala, el) {
+        const d = sala.decor || {};
+        if (d.tapete) {
+          const tapete = document.createElement("div");
+          tapete.className = "tapete";
+          tapete.setAttribute("aria-hidden", "true");
+          el.appendChild(tapete);
+        }
+        const temTopo = d.janelas || d.quadros || d.luminarias;
+        if (temTopo) {
+          const decor = document.createElement("div");
+          decor.className = "decor";
+          decor.setAttribute("aria-hidden", "true");
+          for (let i = 0; i < (d.janelas || 0); i++) {
+            const j = document.createElement("div");
+            j.className = "janela";
+            decor.appendChild(j);
+          }
+          for (let i = 0; i < (d.quadros || 0); i++) {
+            const q = document.createElement("div");
+            q.className = "quadro-parede";
+            q.innerHTML = favoSVG();
+            decor.appendChild(q);
+          }
+          for (let i = 0; i < (d.luminarias || 0); i++) {
+            const l = document.createElement("div");
+            l.className = "luminaria";
+            decor.appendChild(l);
+          }
+          el.appendChild(decor);
+        }
+        for (let i = 0; i < (d.plantas || 0); i++) {
+          const p = document.createElement("div");
+          p.className = "planta " + (i % 2 === 0 ? "esq" : "dir");
+          p.setAttribute("aria-hidden", "true");
+          p.innerHTML = plantaSVG();
+          el.appendChild(p);
+        }
+      }
+
+      function criarMovel(robo, setor) {
+        const movel = document.createElement("div");
+        movel.className = "movel";
+
+        const mesa = document.createElement("div");
+        mesa.className = "mesa";
+        mesa.setAttribute("aria-hidden", "true");
+        const xicara = document.createElement("span");
+        xicara.className = "xicara";
+        mesa.appendChild(xicara);
+        movel.appendChild(mesa);
+
+        const plaq = document.createElement("div");
+        plaq.className = "plaquinha";
+        const nome = document.createElement("span");
+        nome.className = "nome";
+        nome.textContent = robo.nome;
+        const est = document.createElement("span");
+        est.className = "estado";
+        est.appendChild(pontoHTML(robo.estado));
+        const estTexto = document.createElement("span");
+        estTexto.textContent = robo.estado;
+        est.appendChild(estTexto);
+        plaq.appendChild(nome);
+        plaq.appendChild(est);
+        movel.appendChild(plaq);
+
+        moveisPorNome[robo.nome] = movel;
+        return movel;
+      }
+
+      function renderSala(sala) {
+        const el = document.createElement("section");
+        el.className = "sala";
+        el.style.gridArea = sala.area;
+        if (sala.piso) el.style.setProperty("--piso", sala.piso);
+        el.setAttribute("aria-label", sala.titulo);
+        salasPorId[sala.id] = el;
+
+        renderDecor(sala, el);
+
+        const h = document.createElement("h2");
+        h.textContent = sala.titulo;
+        el.appendChild(h);
+
+        if (sala.subtitulo) {
+          const sub = document.createElement("p");
+          sub.className = "sub";
+          sub.textContent = sala.subtitulo;
+          el.appendChild(sub);
+        }
+
+        if (sala.tipo === "mesas") {
+          const mesas = document.createElement("div");
+          mesas.className = "mesas";
+          sala.robos.forEach(function (robo) { mesas.appendChild(criarMovel(robo, sala.titulo)); });
+          el.appendChild(mesas);
+        }
+
+        if (sala.tipo === "quadro") {
+          const lista = document.createElement("div");
+          lista.className = "quadro-lista";
+          sala.avisos.forEach(function (aviso) {
+            const card = document.createElement("div");
+            card.className = "aviso";
+            const tipo = document.createElement("span");
+            tipo.className = "tipo";
+            tipo.textContent = aviso.tipo;
+            card.appendChild(tipo);
+            card.appendChild(document.createTextNode(aviso.texto));
+            lista.appendChild(card);
+          });
+          el.appendChild(lista);
+        }
+
+        if (sala.tipo === "qa") {
+          const fila = document.createElement("div");
+          fila.className = "fila";
+          if (!sala.fila.length) {
+            const vazio = document.createElement("p");
+            vazio.className = "fila-vazia";
+            vazio.textContent = "Fila vazia — nada aguardando selo.";
+            fila.appendChild(vazio);
+          }
+          sala.fila.forEach(function (f) {
+            const item = document.createElement("div");
+            item.className = "fila-item";
+            const selo = document.createElement("span");
+            selo.className = "selo";
+            selo.textContent = f.situacao;
+            const txt = document.createElement("span");
+            txt.textContent = f.item;
+            item.appendChild(selo);
+            item.appendChild(txt);
+            fila.appendChild(item);
+          });
+          el.appendChild(fila);
+        }
+
+        if (sala.tipo === "reuniao") {
+          const relogio = document.createElement("div");
+          relogio.className = "relogio";
+          relogio.id = "relogio";
+          relogio.textContent = "--:--:--";
+          el.appendChild(relogio);
+          const info = document.createElement("p");
+          info.className = "reuniao-info";
+          info.appendChild(document.createTextNode("Próxima reunião"));
+          const forte = document.createElement("strong");
+          forte.textContent = sala.proximaReuniao;
+          info.appendChild(forte);
+          const periodo = document.createElement("span");
+          periodo.className = "periodo";
+          periodo.id = "periodo-txt";
+          info.appendChild(periodo);
+          el.appendChild(info);
+          const mesaR = document.createElement("div");
+          mesaR.className = "mesa-reuniao";
+          mesaR.setAttribute("aria-hidden", "true");
+          el.appendChild(mesaR);
+        }
+
+        if (sala.tipo === "academia") {
+          const escada = document.createElement("div");
+          escada.className = "escada";
+          const alturas = [44, 62, 82, 104, 128];
+          sala.faixas.forEach(function (faixa, i) {
+            const dg = document.createElement("div");
+            dg.className = "degrau" + (i === sala.faixas.length - 1 ? " topo" : "");
+            dg.style.height = alturas[i] + "px";
+            const num = document.createElement("span");
+            num.className = "faixa-num";
+            num.textContent = "Nível " + (i + 1);
+            const nome = document.createElement("span");
+            nome.className = "faixa-nome";
+            nome.textContent = faixa;
+            dg.appendChild(num);
+            dg.appendChild(nome);
+            escada.appendChild(dg);
+          });
+          el.appendChild(escada);
+        }
+
+        return el;
+      }
+
+      function criarAbelha(robo, setor, camada, indice) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "abelha-movel";
+        btn.setAttribute("aria-label", robo.nome + ", " + setor + ", estado: " + robo.estado);
+
+        const balao = document.createElement("span");
+        balao.className = "balao";
+        btn.appendChild(balao);
+
+        const wrap = document.createElement("span");
+        wrap.innerHTML = abelhaSVG((indice % 7) * 0.35);
+        btn.appendChild(wrap.firstChild);
+
+        btn.addEventListener("click", function () { abrirPainel(robo, setor); });
+        camada.appendChild(btn);
+
+        const abelha = {
+          robo: robo, setor: setor, el: btn, balao: balao,
+          casa: { x: 0, y: 0 }, pos: { x: 0, y: 0 },
+          ocupada: false, timers: []
+        };
+        abelhas.push(abelha);
+        return abelha;
+      }
+
+      function renderLegenda() {
+        const leg = document.getElementById("legenda");
+        const titulo = document.createElement("span");
+        titulo.className = "titulo-legenda";
+        titulo.textContent = "Estados";
+        leg.appendChild(titulo);
+
+        const contagem = {};
+        ESTADO.salas.forEach(function (s) {
+          (s.robos || []).forEach(function (r) { contagem[r.estado] = (contagem[r.estado] || 0) + 1; });
+        });
+
+        Object.keys(ESTADO.vocabulario).forEach(function (nomeEstado) {
+          const item = document.createElement("span");
+          item.className = "leg-item";
+          item.title = ESTADO.vocabulario[nomeEstado].descricao;
+          item.appendChild(pontoHTML(nomeEstado));
+          item.appendChild(document.createTextNode(nomeEstado));
+          const qtd = document.createElement("span");
+          qtd.className = "qtd";
+          qtd.textContent = "(" + (contagem[nomeEstado] || 0) + ")";
+          item.appendChild(qtd);
+          leg.appendChild(item);
+        });
+      }
+
+      function renderTicker() {
+        const trilha = document.getElementById("ticker-trilha");
+        for (let volta = 0; volta < 2; volta++) {
+          ESTADO.eventos.forEach(function (ev) {
+            const item = document.createElement("span");
+            item.className = "ev";
+            item.textContent = ev;
+            const sep = document.createElement("span");
+            sep.className = "sep";
+            sep.textContent = "•";
+            trilha.appendChild(item);
+            trilha.appendChild(sep);
+          });
+        }
+      }
+
+      /* ---------- painel de detalhes ---------- */
+      function abrirPainel(robo, setor) {
+        const v = ESTADO.vocabulario[robo.estado];
+        painel.innerHTML = "";
+
+        const fechar = document.createElement("button");
+        fechar.type = "button";
+        fechar.className = "fechar";
+        fechar.setAttribute("aria-label", "Fechar painel");
+        fechar.textContent = "✕";
+        fechar.addEventListener("click", fecharPainel);
+        painel.appendChild(fechar);
+
+        const cab = document.createElement("div");
+        cab.className = "cab";
+        const ab = document.createElement("div");
+        ab.innerHTML = abelhaSVG(0);
+        cab.appendChild(ab.firstChild);
+        const cabTxt = document.createElement("div");
+        const h3 = document.createElement("h3");
+        h3.textContent = robo.apelido ? robo.nome + " (" + robo.apelido + ")" : robo.nome;
+        const set = document.createElement("div");
+        set.className = "setor";
+        set.textContent = setor;
+        cabTxt.appendChild(h3);
+        cabTxt.appendChild(set);
+        cab.appendChild(cabTxt);
+        painel.appendChild(cab);
+
+        const dl = document.createElement("dl");
+        function campo(rotulo, valorNode) {
+          const div = document.createElement("div");
+          const dt = document.createElement("dt");
+          dt.textContent = rotulo;
+          const dd = document.createElement("dd");
+          if (typeof valorNode === "string") dd.textContent = valorNode; else dd.appendChild(valorNode);
+          div.appendChild(dt);
+          div.appendChild(dd);
+          dl.appendChild(div);
+        }
+
+        campo("Função", robo.funcao);
+        if (robo.faixa) campo("Faixa", robo.faixa);
+
+        const estadoWrap = document.createElement("span");
+        const linha = document.createElement("span");
+        linha.className = "estado-grande";
+        linha.appendChild(pontoHTML(robo.estado));
+        linha.appendChild(document.createTextNode(robo.estado));
+        estadoWrap.appendChild(linha);
+        const desc = document.createElement("div");
+        desc.className = "estado-desc";
+        desc.textContent = v.descricao;
+        estadoWrap.appendChild(desc);
+        campo("Estado atual", estadoWrap);
+
+        painel.appendChild(dl);
+        painel.classList.add("aberto");
+        fechar.focus();
+      }
+
+      function fecharPainel() { painel.classList.remove("aberto"); }
+      document.addEventListener("keydown", function (e) {
+        if (e.key !== "Escape") return;
+        if (document.body.classList.contains("modo-live")) sairLive();
+        else fecharPainel();
+      });
+
+      /* ---------- âncoras e movimento das abelhinhas ---------- */
+      function posRelativa(el) {
+        let x = 0, y = 0, atual = el;
+        while (atual && atual !== cena) {
+          x += atual.offsetLeft;
+          y += atual.offsetTop;
+          atual = atual.offsetParent;
+        }
+        return { x: x, y: y };
+      }
+
+      function recalcularAncoras() {
+        abelhas.forEach(function (a) {
+          const movel = moveisPorNome[a.robo.nome];
+          if (!movel) return;
+          const p = posRelativa(movel);
+          a.casa = { x: p.x + movel.offsetWidth / 2 - 30, y: p.y - 4 };
+        });
+      }
+
+      function destinoAncora(salaId) {
+        const sala = salasPorId[salaId];
+        if (!sala) return null;
+        const p = posRelativa(sala);
+        return {
+          x: p.x + sala.offsetWidth / 2 - 30 + (Math.random() * 70 - 35),
+          y: p.y + sala.offsetHeight - 118
+        };
+      }
+
+      function mostrarBalao(a, texto, ms) {
+        a.balao.textContent = texto;
+        a.balao.classList.add("visivel");
+        a.timers.push(setTimeout(function () { a.balao.classList.remove("visivel"); }, ms));
+      }
+
+      function irPara(a, destino, duracao, aoChegar) {
+        a.el.style.transitionDuration = duracao + "s";
+        a.el.classList.add("andando");
+        a.el.style.left = destino.x + "px";
+        a.el.style.top = destino.y + "px";
+        a.pos = destino;
+        a.timers.push(setTimeout(function () {
+          a.el.classList.remove("andando");
+          if (aoChegar) aoChegar();
+        }, duracao * 1000));
+      }
+
+      function duracaoViagem(a, destino) {
+        const dx = destino.x - a.pos.x, dy = destino.y - a.pos.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        return Math.min(6.5, Math.max(2.2, 2 + dist / 230));
+      }
+
+      function passear(a) {
+        const dest = ESTADO.destinos[Math.floor(Math.random() * ESTADO.destinos.length)];
+        const ancora = destinoAncora(dest.sala);
+        if (!ancora) { a.ocupada = false; return; }
+        a.ocupada = true;
+        mostrarBalao(a, dest.falaIda, 2600);
+        irPara(a, ancora, duracaoViagem(a, ancora), function () {
+          mostrarBalao(a, dest.falaChegada, 3600);
+          a.timers.push(setTimeout(function () {
+            irPara(a, a.casa, duracaoViagem(a, a.casa), function () {
+              a.ocupada = false;
+              if (a.robo.falas && a.robo.falas.length) {
+                mostrarBalao(a, a.robo.falas[0], 3000);
+              }
+            });
+          }, 4200 + Math.random() * 2500));
+        });
+      }
+
+      function falarEmCasa(a) {
+        if (!a.robo.falas || !a.robo.falas.length) return;
+        a.ocupada = true;
+        const fala = a.robo.falas[Math.floor(Math.random() * a.robo.falas.length)];
+        mostrarBalao(a, fala, 5200);
+        a.timers.push(setTimeout(function () { a.ocupada = false; }, 5400));
+      }
+
+      function cicloDeVida() {
+        const livres = abelhas.filter(function (a) { return !a.ocupada; });
+        if (!livres.length) return;
+        const qtd = Math.min(livres.length, Math.random() < 0.5 ? 2 : 1);
+        for (let i = 0; i < qtd; i++) {
+          const idx = Math.floor(Math.random() * livres.length);
+          const a = livres.splice(idx, 1)[0];
+          if (Math.random() < 0.45) passear(a); else falarEmCasa(a);
+        }
+      }
+
+      function posicionarEmCasa(semTransicao) {
+        recalcularAncoras();
+        abelhas.forEach(function (a) {
+          a.timers.forEach(clearTimeout);
+          a.timers = [];
+          a.ocupada = false;
+          a.el.classList.remove("andando");
+          a.balao.classList.remove("visivel");
+          if (semTransicao) a.el.style.transitionDuration = "0s";
+          a.el.style.left = a.casa.x + "px";
+          a.el.style.top = a.casa.y + "px";
+          a.pos = { x: a.casa.x, y: a.casa.y };
+        });
+      }
+
+      /* ---------- relógio e ciclo de luz do dia ---------- */
+      function periodoDoDia() {
+        const h = new Date().getHours();
+        if (h >= 6 && h < 12) return { id: "manha", nome: "Manhã na Colmeia" };
+        if (h >= 12 && h < 18) return { id: "tarde", nome: "Tarde na Colmeia" };
+        return { id: "noite", nome: "Noite na Colmeia — luz baixa, luminárias acesas" };
+      }
+      function atualizarRelogio() {
+        const el = document.getElementById("relogio");
+        if (el) el.textContent = new Date().toLocaleTimeString("pt-BR", { hour12: false });
+        const per = periodoDoDia();
+        if (cena.dataset.periodo !== per.id) cena.dataset.periodo = per.id;
+        const txt = document.getElementById("periodo-txt");
+        if (txt) txt.textContent = per.nome;
+      }
+
+      /* ---------- zoom / formato ---------- */
+      let escala = 1;
+      const nivelEl = document.getElementById("zoom-nivel");
+      function larguraCena() { return cena.dataset.formato === "retrato" ? 620 : 1080; }
+      function aplicarZoom() {
+        cena.style.transform = "scale(" + escala + ")";
+        palco.style.width = (larguraCena() * escala) + "px";
+        palco.style.height = (cena.offsetHeight * escala) + "px";
+        nivelEl.textContent = Math.round(escala * 100) + "%";
+      }
+      function caberNaTela() {
+        const disponivel = viewport.clientWidth - 4;
+        escala = Math.min(1, disponivel / larguraCena());
+        escala = Math.max(0.3, Math.round(escala * 20) / 20);
+        aplicarZoom();
+        viewport.scrollLeft = 0;
+        viewport.scrollTop = 0;
+      }
+      function caberTudo() {
+        /* Modo Live: a planta inteira cabe no quadro (largura E altura). */
+        const largDisp = viewport.clientWidth - 8;
+        const altDisp = viewport.clientHeight - 48; /* espaço do letreiro */
+        const porLargura = largDisp / larguraCena();
+        const porAltura = altDisp / cena.offsetHeight;
+        escala = Math.min(1.15, porLargura, porAltura);
+        escala = Math.max(0.2, Math.round(escala * 100) / 100);
+        aplicarZoom();
+        viewport.scrollLeft = 0;
+        viewport.scrollTop = 0;
+      }
+      document.getElementById("zoom-mais").addEventListener("click", function () {
+        escala = Math.min(1.6, Math.round((escala + 0.1) * 10) / 10); aplicarZoom();
+      });
+      document.getElementById("zoom-menos").addEventListener("click", function () {
+        escala = Math.max(0.3, Math.round((escala - 0.1) * 10) / 10); aplicarZoom();
+      });
+      document.getElementById("zoom-caber").addEventListener("click", caberNaTela);
+
+      function trocarFormato(formato) {
+        if (cena.dataset.formato === formato) return;
+        cena.dataset.formato = formato;
+        document.getElementById("fmt-paisagem").classList.toggle("ativo", formato === "paisagem");
+        document.getElementById("fmt-retrato").classList.toggle("ativo", formato === "retrato");
+        requestAnimationFrame(function () {
+          posicionarEmCasa(true);
+          caberNaTela();
+        });
+      }
+      document.getElementById("fmt-paisagem").addEventListener("click", function () { trocarFormato("paisagem"); });
+      document.getElementById("fmt-retrato").addEventListener("click", function () { trocarFormato("retrato"); });
+
+      /* ---------- modo live ---------- */
+      const btnLive = document.getElementById("btn-live");
+      const btnSairLive = document.getElementById("sair-live");
+      function entrarLive() {
+        document.body.classList.add("modo-live");
+        fecharPainel();
+        try {
+          const fs = document.documentElement.requestFullscreen && document.documentElement.requestFullscreen();
+          if (fs && fs.catch) fs.catch(function () {});
+        } catch (e) {}
+        setTimeout(caberTudo, 80);
+        setTimeout(caberTudo, 350);
+      }
+      function sairLive() {
+        document.body.classList.remove("modo-live");
+        try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+        setTimeout(caberNaTela, 80);
+      }
+      btnLive.addEventListener("click", entrarLive);
+      btnSairLive.addEventListener("click", sairLive);
+
+      /* ---------- montagem da cena (tudo nasce do ESTADO) ---------- */
+      ESTADO.salas.forEach(function (sala) { cena.appendChild(renderSala(sala)); });
+
+      const camadaAbelhas = document.createElement("div");
+      camadaAbelhas.id = "abelhas";
+      cena.appendChild(camadaAbelhas);
+      let indiceAbelha = 0;
+      ESTADO.salas.forEach(function (sala) {
+        (sala.robos || []).forEach(function (robo) {
+          criarAbelha(robo, sala.titulo, camadaAbelhas, indiceAbelha++);
+        });
+      });
+
+      const luz = document.createElement("div");
+      luz.className = "luz-ambiente";
+      luz.setAttribute("aria-hidden", "true");
+      cena.appendChild(luz);
+
+      renderLegenda();
+      renderTicker();
+      atualizarRelogio();
+      setInterval(atualizarRelogio, 1000);
+
+      requestAnimationFrame(function () {
+        posicionarEmCasa(true);
+        if (viewport.clientWidth < larguraCena() + 20) caberNaTela(); else aplicarZoom();
+        setTimeout(function () { posicionarEmCasa(true); }, 450);
+        setInterval(cicloDeVida, 2600);
+        setTimeout(cicloDeVida, 500);
+        setTimeout(cicloDeVida, 1300);
+        setTimeout(cicloDeVida, 2100);
+      });
+
+      let resizeTimer = null;
+      window.addEventListener("resize", function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(function () { posicionarEmCasa(true); aplicarZoom(); }, 250);
+      });
+    </script>
+  </body>
+</html>
