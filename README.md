@@ -1,3 +1,5 @@
+[![Colmeia Viva — assista ao vivo](banner-colmeia-viva.svg)](https://sistema-colmeia.github.io/colmeia-viva/)
+
 # 🐝 Colmeia Viva — o escritório das abelhinhas-robô, ao vivo
 
 **Assista agora (só ver, sem mexer): https://sistema-colmeia.github.io/colmeia-viva/**
