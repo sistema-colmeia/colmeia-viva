@@ -1,5 +1,5 @@
 {
- "geradoEm": "29/12/2026 17:27",
+ "geradoEm": "29/12/2026 17:32",
  "fonte": "estados reais lidos dos arquivos dos setores (regras no atualizador)",
  "salas": [
   {
@@ -18,7 +18,7 @@
     {
      "nome": "Trama",
      "estado": "Focado",
-     "tarefa": "producao-folga 2026-12-29T16:57-03:00 (Linha Continua, folga abolida) | estou revisando o "
+     "tarefa": "producao-folga 2026-12-29T17:27-03:00 (Linha Continua, folga abolida) | estou revisando o "
     },
     {
      "nome": "Gêmeos",
@@ -37,7 +37,7 @@
    "abelhas": [
     {
      "nome": "Arsenal",
-     "estado": "Focado",
+     "estado": "Esperando",
      "tarefa": ""
     },
     {
