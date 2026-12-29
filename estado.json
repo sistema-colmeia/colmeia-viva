@@ -1,0 +1,12 @@
+{
+  "fonte": "Retrato v1 da operação — o mesmo estado embutido na página da Colmeia Viva. Atualizar este arquivo quando o estado real mudar; a imagem de status se regenera sozinha.",
+  "salas": [
+    {"nome": "Presidência", "abelhas": [{"nome": "Veredito", "estado": "Focado"}]},
+    {"nome": "Produção", "abelhas": [{"nome": "Trama", "estado": "Esperando"}, {"nome": "Gêmeos", "estado": "Esperando"}, {"nome": "Arquiteto", "estado": "Esperando"}]},
+    {"nome": "Pesquisa", "abelhas": [{"nome": "Arsenal", "estado": "Ocioso"}, {"nome": "Atlas", "estado": "Esperando"}, {"nome": "Juiz das Ideias", "estado": "Ocioso"}]},
+    {"nome": "Financeiro", "abelhas": [{"nome": "Dólar", "estado": "Esperando"}, {"nome": "Banco Central", "estado": "Ocioso"}]},
+    {"nome": "Vigias", "abelhas": [{"nome": "Norma", "estado": "Esperando"}, {"nome": "Grigori", "estado": "Esperando"}, {"nome": "Apoliom", "estado": "Ocioso"}]},
+    {"nome": "Sistema", "abelhas": [{"nome": "Ralo", "estado": "Ocioso"}, {"nome": "Crachá", "estado": "Esperando"}, {"nome": "Corretor do Presidente", "estado": "Esperando"}, {"nome": "Melhorador", "estado": "Ocioso"}]}
+  ],
+  "cores": {"Focado": "#2fbf5a", "Ocioso": "#9a917e", "Bloqueado": "#e5484d", "Sobrecarregado": "#f0762a", "Esperando": "#3e8ef7", "Recuperando": "#a35cf5", "Degradado": "#7a1420"}
+}
