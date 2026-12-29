@@ -160,6 +160,76 @@
         border: 3px solid #6b5322; background: #241c0d;
         display: flex; align-items: center; justify-content: center;
       }
+      /* quadrozinho temático de cada sala */
+      .quadro-tema {
+        width: 76px; height: 56px; border-radius: 4px; flex: none;
+        border: 4px solid #8a6d2f; outline: 1px solid rgba(0,0,0,0.6);
+        background: #171208; display: flex; align-items: center; justify-content: center;
+        box-shadow: 0 4px 8px -3px rgba(0,0,0,0.65), inset 0 0 0 2px rgba(255,196,0,0.12);
+        position: relative;
+      }
+      .quadro-tema::before {
+        content: ""; position: absolute; top: -9px; left: 50%; transform: translateX(-50%);
+        width: 7px; height: 7px; border-radius: 50%;
+        background: radial-gradient(circle at 35% 30%, #ffe27a, var(--mel) 55%, var(--mel-escuro));
+        box-shadow: 0 1px 2px rgba(0,0,0,0.5);
+      }
+      .quadro-tema svg { width: 62px; height: 44px; }
+      .quadro-legenda {
+        font-size: 0.62rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase;
+        color: var(--texto-fraco); align-self: center; max-width: 70px; line-height: 1.25;
+      }
+      /* nuvens passando nas janelas */
+      .janela { overflow: hidden; }
+      .nuvem {
+        position: absolute; top: 7px; left: -22px; width: 20px; height: 8px; border-radius: 999px;
+        background: rgba(255,255,255,0.85); animation: nuvemPassa 11s linear infinite; z-index: 1;
+      }
+      .nuvem::after { content: ""; position: absolute; left: 5px; top: -4px; width: 10px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.85); }
+      .nuvem.n2 { top: 22px; animation-duration: 17s; animation-delay: -6s; transform: scale(0.7); opacity: 0.8; }
+      @keyframes nuvemPassa { from { left: -24px; } to { left: 60px; } }
+      #cena[data-periodo="noite"] .nuvem { display: none; }
+      /* móveis e objetos de cena (props) */
+      .props { display: flex; gap: 12px; align-items: flex-end; margin: 2px 0 10px; position: relative; z-index: 1; flex-wrap: wrap; }
+      .prop { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+      .prop svg { filter: drop-shadow(0 3px 3px rgba(0,0,0,0.4)); }
+      .prop .prop-nome { font-size: 0.6rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--texto-fraco); }
+      /* plantinhas variadas */
+      .planta.pequena { transform: scale(0.72); transform-origin: bottom center; }
+      .planta.flor .florzinha { display: block; }
+      /* selo de identidade da abelhinha (na plaquinha e no painel) */
+      .selo-id {
+        display: inline-flex; align-items: center; justify-content: center;
+        width: 19px; height: 19px; border-radius: 50%; flex: none;
+        font-size: 0.66rem; font-weight: 700; line-height: 1; color: #14100a;
+        border: 1.5px solid rgba(0,0,0,0.55); box-shadow: 0 1px 3px rgba(0,0,0,0.5);
+      }
+      .plaquinha .nome-linha { display: flex; align-items: center; justify-content: center; gap: 6px; }
+      /* Mills, o peru mascote */
+      #mills {
+        position: absolute; width: 64px; z-index: 29; pointer-events: none;
+        transition-property: left, top; transition-timing-function: linear;
+        filter: drop-shadow(0 4px 5px rgba(0,0,0,0.45));
+      }
+      #mills .mills-balao {
+        position: absolute; bottom: calc(100% + 2px); left: 50%; transform: translateX(-50%) scale(0.7);
+        background: #fff8e6; color: #2a2008; font-size: 0.7rem; font-weight: 700;
+        padding: 4px 8px; border-radius: 10px; white-space: nowrap; opacity: 0;
+        transition: opacity 0.25s ease, transform 0.25s ease; transform-origin: bottom center;
+      }
+      #mills .mills-balao.visivel { opacity: 1; transform: translateX(-50%) scale(1); }
+      #mills svg { animation: millsAnda 0.9s ease-in-out infinite; }
+      @keyframes millsAnda { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg) translateY(-1.5px); } }
+      /* emote de estado sobre a abelhinha */
+      .emote {
+        position: absolute; top: -14px; right: -4px; z-index: 7;
+        font-family: "IBM Plex Mono", monospace; font-weight: 700; font-size: 0.8rem;
+        color: var(--mel); text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+        opacity: 0; transform: scale(0.6); transition: opacity 0.3s ease, transform 0.3s ease;
+        pointer-events: none;
+      }
+      .emote.visivel { opacity: 1; transform: scale(1); }
+      .emote.alerta { color: #ff6b6b; font-size: 1.05rem; }
       .luminaria {
         width: 17px; height: 17px; border-radius: 50%; flex: none; margin-top: 4px;
         background: radial-gradient(circle at 40% 35%, #6e6250, #3d372c);
@@ -368,6 +438,8 @@
       body.modo-live #sair-live { display: block; }
 
       @media (prefers-reduced-motion: reduce) {
+        .nuvem, #mills svg { animation: none; }
+        #mills { transition: none; }
         .abelha-movel svg, .abelha-movel.andando svg { animation: none; }
         .abelha-movel { transition: none; }
         .ticker-trilha { animation: none; }
@@ -451,9 +523,15 @@
           "Transpasse Prime × 2.0 confirmado com prova no Drive",
           "Norma concluiu uma auditoria de setor",
           "Crachá registrou uma evolução de faixa",
+          "Mills fez a ronda dele pelo escritório",
           "Arsenal preparou uma ferramenta nova",
           "Atlas atualizou o mapa do microverso"
         ],
+        mascote: {
+          nome: "Mills",
+          descricao: "O peru de estimação do dono da Colmeia — passeia pelo escritório quando quer.",
+          falas: ["glu glu…", "passeando pela Colmeia…", "de olho nas abelhinhas…"]
+        },
         destinos: [
           { sala: "reuniao",   falaIda: "indo pra reunião…",      falaChegada: "no standup…" },
           { sala: "quadro",    falaIda: "indo ver o quadro…",     falaChegada: "lendo o quadro…" },
@@ -463,7 +541,8 @@
         salas: [
           {
             id: "quadro", area: "quadro", titulo: "Quadro da Colmeia", tipo: "quadro",
-            decor: { janelas: 1, quadros: 1, plantas: 1 },
+            tema: "avisos", temaLegenda: "Avisos da casa", tapeteCor: "#ffc400",
+            decor: { janelas: 1, quadros: 1, plantas: 1 }, props: ["estante"],
             avisos: [
               { tipo: "Meta do dia", texto: "Produção dos 3 canais BR" },
               { tipo: "Handoff", texto: "Transpasse Prime × 2.0 — prova no Drive" },
@@ -472,21 +551,25 @@
           },
           {
             id: "presidencia", area: "presidencia", titulo: "Presidência", tipo: "mesas", piso: "#26200f",
-            decor: { janelas: 2, quadros: 1, plantas: 2, luminarias: 1, tapete: true },
+            tema: "brasao", temaLegenda: "Brasão da Colmeia", tapeteCor: "#ffc400",
+            decor: { janelas: 2, quadros: 1, plantas: 2, luminarias: 1, tapete: true }, props: ["estante", "cafe"],
             robos: [
               { nome: "Veredito", apelido: "Vero", funcao: "Presidente da Colmeia: audita tudo o que os setores fazem e, aprovado, manda executar.", faixa: "Presidente", estado: "Focado",
+                identidade: { cor: "#ffc400", simbolo: "⚖", rotulo: "Faixa presidencial mel e martelo de juiz" },
                 falas: ["auditando um vídeo…", "conferindo o selo…"] }
             ]
           },
           {
             id: "reuniao", area: "reuniao", titulo: "Sala de Reunião", tipo: "reuniao",
-            decor: { janelas: 2, plantas: 1, luminarias: 1, tapete: true },
+            tema: "relogio", temaLegenda: "Hora da reunião", tapeteCor: "#3e8ef7",
+            decor: { janelas: 2, plantas: 1, luminarias: 1, tapete: true }, props: ["sofa"],
             proximaReuniao: "Standup da Colmeia"
           },
           {
             id: "qa", area: "qa", titulo: "Sala de QA / Veredito", tipo: "qa",
             subtitulo: "Nada sai da Colmeia sem passar pela conferência e receber o selo.",
-            decor: { quadros: 1, plantas: 1 },
+            tema: "check", temaLegenda: "Selo de aprovado", tapeteCor: "#2fbf5a",
+            decor: { quadros: 1, plantas: 1 }, props: ["cafe"],
             fila: [
               { item: "Vídeo aguardando conferência e selo de IA", situacao: "Aguardando selo" },
               { item: "Criativo aguardando conferência", situacao: "Aguardando selo" },
@@ -495,60 +578,80 @@
           },
           {
             id: "producao", area: "producao", titulo: "Produção de Vídeo", tipo: "mesas", piso: "#1e1a12",
-            decor: { janelas: 1, plantas: 2, luminarias: 1, tapete: true },
+            tema: "claquete", temaLegenda: "Cinema da Colmeia", tapeteCor: "#e5484d",
+            decor: { janelas: 1, plantas: 2, luminarias: 1, tapete: true }, props: ["cafe"],
             robos: [
               { nome: "Trama", funcao: "Cuida da qualidade do conteúdo: história, gancho e roteiro dos vídeos.", estado: "Esperando",
+                identidade: { cor: "#e88bb0", simbolo: "✎", rotulo: "Lápis e claquete de roteiro" },
                 falas: ["conferindo roteiro…", "ajustando o gancho…"] },
               { nome: "Gêmeos", funcao: "QC dos vídeos: assiste, confere e aponta o que precisa corrigir antes do selo.", estado: "Esperando",
+                identidade: { cor: "#7fd4c9", simbolo: "◐", rotulo: "Marca dupla espelhada, de gêmeos" },
                 falas: ["assistindo ao vídeo…", "conferindo o QC…"] },
               { nome: "Arquiteto", funcao: "Produtor de robôs: desenha e monta novas abelhinhas para a Colmeia.", estado: "Esperando",
+                identidade: { cor: "#6ea8f0", simbolo: "△", rotulo: "Compasso e planta azul" },
                 falas: ["desenhando uma abelhinha…", "montando um robô novo…"] }
             ]
           },
           {
             id: "pesquisa", area: "pesquisa", titulo: "Pesquisa e Ferramentas", tipo: "mesas", piso: "#1c1a13",
-            decor: { janelas: 1, quadros: 2, plantas: 1 },
+            tema: "mapa", temaLegenda: "Mapa sob a lupa", tapeteCor: "#a35cf5",
+            decor: { janelas: 1, quadros: 2, plantas: 1 }, props: ["estante"],
             robos: [
               { nome: "Arsenal", funcao: "Guarda e prepara as ferramentas e os recursos que a produção usa.", estado: "Ocioso",
+                identidade: { cor: "#c98a4b", simbolo: "⚒", rotulo: "Chave de ferramenta e caixa de ferramentas" },
                 falas: ["organizando ferramentas…", "preparando o arsenal…"] },
               { nome: "Atlas", funcao: "Comandante do microverso: organiza os setores e o mapa do sistema.", estado: "Esperando",
+                identidade: { cor: "#4bb3c9", simbolo: "◎", rotulo: "Globo e bússola" },
                 falas: ["atualizando o mapa…", "organizando os setores…"] },
               { nome: "Juiz das Ideias", funcao: "Avalia as ideias que chegam e decide quais merecem virar produção.", estado: "Ocioso",
+                identidade: { cor: "#ffd94d", simbolo: "☀", rotulo: "Lâmpada acesa das ideias" },
                 falas: ["avaliando uma ideia…", "lendo propostas…"] }
             ]
           },
           {
             id: "financeiro", area: "financeiro", titulo: "Financeiro", tipo: "mesas", piso: "#201b10",
-            decor: { quadros: 1, plantas: 1, luminarias: 1 },
+            tema: "grafico", temaLegenda: "Receita subindo", tapeteCor: "#2fbf5a",
+            decor: { quadros: 1, plantas: 1, luminarias: 1 }, props: ["cofre"],
             robos: [
               { nome: "Dólar", funcao: "Chefe de receita da Colmeia: comanda a geração de dinheiro.", estado: "Esperando",
+                identidade: { cor: "#35c759", simbolo: "$", rotulo: "Moeda verde com cifrão" },
                 falas: ["acompanhando a receita…", "postando no canal…"] },
               { nome: "Banco Central", funcao: "Controla os custos e para onde o dinheiro da Colmeia vai.", estado: "Ocioso",
+                identidade: { cor: "#8f9bb0", simbolo: "⛨", rotulo: "Escudo e cofre do tesouro" },
                 falas: ["conferindo os custos…", "fechando as contas…"] }
             ]
           },
           {
             id: "academia", area: "academia", titulo: "Academia — evolução das abelhinhas", tipo: "academia",
-            decor: { plantas: 2, quadros: 1 },
+            tema: "trofeu", temaLegenda: "Troféu das faixas", tapeteCor: "#f0762a",
+            decor: { plantas: 2, quadros: 1 }, props: ["halteres"],
             faixas: ["Aprendiz", "Operária", "Especialista", "Mestra", "Lendária"]
           },
           {
             id: "sistema", area: "sistema", titulo: "Sistema e Vigias", tipo: "mesas", piso: "#1a1712",
-            decor: { janelas: 1, plantas: 2, luminarias: 1, tapete: true },
+            tema: "olho", temaLegenda: "O olho que vigia", tapeteCor: "#3e8ef7",
+            decor: { janelas: 1, plantas: 2, luminarias: 1, tapete: true }, props: ["cafe"],
             robos: [
               { nome: "Norma", funcao: "Auditoria: confere se cada setor está seguindo as regras da casa.", estado: "Esperando",
+                identidade: { cor: "#e8e3d5", simbolo: "✓", rotulo: "Prancheta com checklist" },
                 falas: ["auditando um setor…", "conferindo as regras…"] },
               { nome: "Grigori", funcao: "Vigia do sistema: quando alerta, a causa do problema é resolvida, não só o sintoma.", estado: "Esperando",
+                identidade: { cor: "#f0762a", simbolo: "!", rotulo: "Lupa e sinal de alerta" },
                 falas: ["vigiando o sistema…", "de olho nos alertas…"] },
               { nome: "Ralo", funcao: "Vigia a perda de informação: aponta onde um dado se perde entre um setor e outro.", estado: "Ocioso",
+                identidade: { cor: "#59b7d9", simbolo: "▽", rotulo: "Funil e filtro de dados" },
                 falas: ["procurando vazamento de dado…", "checando as passagens…"] },
               { nome: "Apoliom", funcao: "Vigia do auditor: confere o trabalho de quem confere.", estado: "Ocioso",
+                identidade: { cor: "#b08ae8", simbolo: "◉", rotulo: "Olho e escudo de vigia" },
                 falas: ["conferindo a auditoria…", "revisando o revisor…"] },
               { nome: "Crachá", funcao: "RH e evolução: cuida das abelhinhas e acompanha a subida de faixa de cada uma.", estado: "Esperando",
+                identidade: { cor: "#f2f0e6", simbolo: "▣", rotulo: "Crachá de identificação pendurado" },
                 falas: ["atualizando crachás…", "acompanhando evoluções…"] },
               { nome: "Corretor do Presidente", funcao: "Setor corretor do presidente: revisa e corrige o que chega à Presidência.", estado: "Esperando",
+                identidade: { cor: "#e5484d", simbolo: "⬤", rotulo: "Selo e carimbo redondo" },
                 falas: ["revisando pro presidente…", "corrigindo um relatório…"] },
               { nome: "Melhorador", funcao: "Melhoria contínua: transforma erros e lições em ajustes no sistema.", estado: "Ocioso",
+                identidade: { cor: "#7ed957", simbolo: "↑", rotulo: "Seta pra cima e chave de ajuste" },
                 falas: ["anotando uma lição…", "ajustando o sistema…"] }
             ]
           }
@@ -573,29 +676,97 @@
         return span;
       }
 
-      function abelhaSVG(atraso) {
+      function seloIdHTML(identidade) {
+        const s = document.createElement("span");
+        s.className = "selo-id";
+        s.style.background = identidade.cor;
+        s.textContent = identidade.simbolo;
+        s.title = identidade.rotulo;
+        return s;
+      }
+
+      function abelhaSVG(atraso, robo) {
+        const idt = (robo && robo.identidade) || { cor: "#ffc400", simbolo: "•" };
+        const gemeos = robo && robo.nome === "Gêmeos";
         return '' +
         '<svg style="animation-delay:' + atraso + 's" viewBox="0 0 52 62" aria-hidden="true" focusable="false">' +
           '<ellipse cx="41" cy="22" rx="8" ry="4.5" transform="rotate(-32 41 22)" fill="rgba(235,244,255,0.85)"/>' +
           '<ellipse cx="11" cy="22" rx="8" ry="4.5" transform="rotate(32 11 22)" fill="rgba(235,244,255,0.6)"/>' +
           '<line x1="21" y1="9" x2="16" y2="2" stroke="#141210" stroke-width="2" stroke-linecap="round"/>' +
           '<line x1="31" y1="9" x2="36" y2="2" stroke="#141210" stroke-width="2" stroke-linecap="round"/>' +
-          '<circle cx="15.5" cy="2" r="1.8" fill="#141210"/><circle cx="36.5" cy="2" r="1.8" fill="#141210"/>' +
+          '<circle cx="15.5" cy="2" r="1.8" fill="' + idt.cor + '"/><circle cx="36.5" cy="2" r="1.8" fill="' + idt.cor + '"/>' +
           '<ellipse cx="26" cy="36" rx="14.5" ry="18" fill="#ffc400"/>' +
           '<path d="M13.5 30 Q26 36.5 38.5 30 L38.5 36 Q26 42.5 13.5 36 Z" fill="#20180a"/>' +
+          '<path d="M12.6 26.5 Q26 32 39.4 26.5 L39.2 29.5 Q26 35 12.8 29.5 Z" fill="' + idt.cor + '"/>' +
           '<path d="M14.5 41 Q26 47 37.5 41 L37 46.5 Q26 52 15 46.5 Z" fill="#20180a"/>' +
           '<circle cx="26" cy="15" r="8" fill="#241c0d"/>' +
           '<circle cx="23.2" cy="14" r="1.6" fill="#fff6d8"/><circle cx="28.8" cy="14" r="1.6" fill="#fff6d8"/>' +
           '<path d="M23 18.5 Q26 20.5 29 18.5" stroke="#ffc400" stroke-width="1.4" fill="none" stroke-linecap="round"/>' +
+          (gemeos
+            ? '<circle cx="17" cy="47" r="4.6" fill="' + idt.cor + '" stroke="#14100a" stroke-width="1.4"/><circle cx="35" cy="47" r="4.6" fill="' + idt.cor + '" stroke="#14100a" stroke-width="1.4" opacity="0.65"/>'
+            : '<circle cx="40" cy="48" r="7" fill="' + idt.cor + '" stroke="#14100a" stroke-width="1.6"/>' +
+              '<text x="40" y="51.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#14100a" font-family="Chakra Petch, sans-serif">' + idt.simbolo + '</text>') +
         '</svg>';
       }
 
-      function plantaSVG() {
+      /* arte do quadrozinho temático de cada sala */
+      function arteTemaSVG(tema) {
+        const artes = {
+          brasao: '<path d="M31 4 L52 10 V24 C52 34 43 40 31 43 C19 40 10 34 10 24 V10 Z" fill="#2a2110" stroke="#ffc400" stroke-width="2.4"/><path d="M31 12 L40 16.5 V27.5 L31 32 L22 27.5 V16.5 Z" fill="none" stroke="#ffc400" stroke-width="1.8"/><circle cx="31" cy="22" r="3.4" fill="#ffc400"/><path d="M20 36 Q31 31 42 36" stroke="#ffc400" stroke-width="1.6" fill="none"/>',
+          claquete: '<rect x="8" y="16" width="46" height="26" rx="2" fill="#efe9dc"/><rect x="8" y="16" width="46" height="7" fill="#20180a"/><path d="M8 10 L54 6 L55 13 L9 17 Z" fill="#20180a"/><path d="M14 9.5 L20 13 M26 8.5 L32 12.5 M38 7.5 L44 11.5 M50 7 L55 10.5" stroke="#efe9dc" stroke-width="2.4"/><rect x="13" y="27" width="16" height="3.4" fill="#8a8272"/><rect x="13" y="33" width="22" height="3.4" fill="#8a8272"/><circle cx="47" cy="31" r="4.4" fill="#e5484d"/>',
+          mapa: '<path d="M8 10 L24 6 L38 11 L54 7 V34 L38 38 L24 34 L8 38 Z" fill="#22331f" stroke="#7ed957" stroke-width="1.8"/><path d="M24 6 V34 M38 11 V38" stroke="#7ed957" stroke-width="1.2" opacity="0.6"/><path d="M12 28 Q22 18 30 24 T48 16" stroke="#ffc400" stroke-width="1.8" fill="none" stroke-dasharray="3.4 2.6"/><circle cx="42" cy="26" r="7.5" fill="rgba(255,255,255,0.14)" stroke="#e8e3d5" stroke-width="2.4"/><line x1="47.5" y1="31.5" x2="54" y2="39" stroke="#e8e3d5" stroke-width="3" stroke-linecap="round"/>',
+          grafico: '<line x1="10" y1="8" x2="10" y2="38" stroke="#5c5546" stroke-width="2"/><line x1="10" y1="38" x2="54" y2="38" stroke="#5c5546" stroke-width="2"/><path d="M13 33 L24 27 L31 30 L43 16 L52 10" stroke="#35c759" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M44 9.5 L53 9 L52.5 18" stroke="#35c759" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="27" r="2.4" fill="#35c759"/><circle cx="43" cy="16" r="2.4" fill="#35c759"/>',
+          check: '<circle cx="31" cy="22" r="16" fill="#12351c" stroke="#2fbf5a" stroke-width="2.4"/><path d="M21 22.5 L28.5 30 L42 15.5" stroke="#2fbf5a" stroke-width="4.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+          avisos: '<rect x="12" y="8" width="17" height="13" rx="1.5" fill="#f7ecd2" transform="rotate(-4 20 14)"/><rect x="33" y="9" width="17" height="13" rx="1.5" fill="#fdeed3" transform="rotate(3 41 15)"/><rect x="22" y="24" width="18" height="13" rx="1.5" fill="#f7ecd2" transform="rotate(-2 31 30)"/><circle cx="20" cy="10" r="1.8" fill="#e5484d"/><circle cx="41" cy="11" r="1.8" fill="#ffc400"/><circle cx="31" cy="26" r="1.8" fill="#3e8ef7"/><path d="M15 14 H26 M15 17.5 H24 M36 14 H47 M25 29 H37 M25 32.5 H34" stroke="#8a8272" stroke-width="1.4"/>',
+          relogio: '<circle cx="31" cy="22" r="15" fill="#efe9dc" stroke="#20180a" stroke-width="2.6"/><circle cx="31" cy="22" r="1.8" fill="#20180a"/><path d="M31 22 L31 13.5 M31 22 L37.5 25.5" stroke="#20180a" stroke-width="2.4" stroke-linecap="round"/><path d="M31 8.5 V10.5 M31 33.5 V35.5 M17.5 22 H19.5 M42.5 22 H44.5" stroke="#20180a" stroke-width="1.8"/>',
+          trofeu: '<path d="M24 8 H38 V18 C38 24 35 27 31 27 C27 27 24 24 24 18 Z" fill="#ffc400" stroke="#8a6d00" stroke-width="1.6"/><path d="M24 11 C18 11 16 8 15 6 C13 12 16 17 24 17 M38 11 C44 11 46 8 47 6 C49 12 46 17 38 17" fill="none" stroke="#ffc400" stroke-width="2.4"/><rect x="28.5" y="27" width="5" height="5" fill="#8a6d00"/><rect x="23" y="32" width="16" height="4" rx="1" fill="#8a6d00"/><circle cx="16" cy="34" r="3.4" fill="#c0c6d4"/><circle cx="46" cy="34" r="3.4" fill="#e0a83c"/>',
+          olho: '<path d="M6 22 C14 10 24 6 31 6 C38 6 48 10 56 22 C48 34 38 38 31 38 C24 38 14 34 6 22 Z" fill="#12233d" stroke="#3e8ef7" stroke-width="2.2"/><circle cx="31" cy="22" r="8.5" fill="#3e8ef7"/><circle cx="31" cy="22" r="4" fill="#0b1026"/><circle cx="34" cy="19" r="1.6" fill="#ffffff"/>'
+        };
+        return '<svg viewBox="0 0 62 44" aria-hidden="true" focusable="false">' + (artes[tema] || artes.brasao) + '</svg>';
+      }
+
+      /* objetos de cena (props) de cada sala */
+      function propSVG(tipo) {
+        const props = {
+          estante: { nome: "Estante", svg: '<svg viewBox="0 0 44 40" width="44" height="40"><rect x="3" y="2" width="38" height="36" rx="2" fill="#3d2c17" stroke="#241a0d" stroke-width="2"/><line x1="3" y1="14" x2="41" y2="14" stroke="#241a0d" stroke-width="2"/><line x1="3" y1="26" x2="41" y2="26" stroke="#241a0d" stroke-width="2"/><rect x="6" y="6" width="4" height="7" fill="#e5484d"/><rect x="11" y="5" width="4" height="8" fill="#3e8ef7"/><rect x="16" y="6" width="4" height="7" fill="#ffc400"/><rect x="27" y="18" width="4" height="7" fill="#7ed957"/><rect x="32" y="17" width="4" height="8" fill="#a35cf5"/><rect x="8" y="29" width="4" height="8" fill="#f0762a"/><rect x="13" y="30" width="4" height="7" fill="#e8e3d5"/><rect x="30" y="29" width="6" height="8" fill="#59b7d9"/></svg>' },
+          sofa: { nome: "Sofá", svg: '<svg viewBox="0 0 52 34" width="52" height="34"><rect x="6" y="10" width="40" height="14" rx="5" fill="#5d2f3a"/><rect x="2" y="16" width="9" height="12" rx="4" fill="#6e3844"/><rect x="41" y="16" width="9" height="12" rx="4" fill="#6e3844"/><rect x="9" y="20" width="34" height="9" rx="3.5" fill="#7a4450"/><line x1="26" y1="20" x2="26" y2="29" stroke="#5d2f3a" stroke-width="1.6"/><rect x="8" y="29" width="4" height="4" fill="#241a0d"/><rect x="40" y="29" width="4" height="4" fill="#241a0d"/></svg>' },
+          cofre: { nome: "Cofre", svg: '<svg viewBox="0 0 40 40" width="40" height="40"><rect x="4" y="4" width="32" height="32" rx="4" fill="#39404d" stroke="#14100a" stroke-width="2"/><rect x="9" y="9" width="22" height="22" rx="3" fill="#2b3038"/><circle cx="20" cy="20" r="7" fill="none" stroke="#c9cdd6" stroke-width="2.4"/><circle cx="20" cy="20" r="1.8" fill="#c9cdd6"/><path d="M20 13.5 V16 M20 24 V26.5 M13.5 20 H16 M24 20 H26.5" stroke="#c9cdd6" stroke-width="1.8"/><circle cx="33" cy="12" r="1.4" fill="#35c759"/></svg>' },
+          cafe: { nome: "Café", svg: '<svg viewBox="0 0 34 40" width="34" height="40"><rect x="5" y="3" width="24" height="34" rx="3" fill="#23262c" stroke="#0d0d0d" stroke-width="2"/><rect x="9" y="7" width="16" height="7" rx="1.5" fill="#3e8ef7" opacity="0.75"/><rect x="14" y="17" width="6" height="5" fill="#c9cdd6"/><rect x="11" y="24" width="12" height="7" rx="1.5" fill="#f3ead2"/><path d="M23 26.5 C26 26 26 30 23 29.5" fill="none" stroke="#f3ead2" stroke-width="1.6"/><path d="M14 21 C14 19 16 19 16 17 M19 21 C19 19 21 19 21 17" stroke="rgba(255,255,255,0.55)" stroke-width="1.2" fill="none"/></svg>' },
+          halteres: { nome: "Halteres", svg: '<svg viewBox="0 0 48 32" width="48" height="32"><g><rect x="4" y="10" width="5" height="13" rx="1.5" fill="#39404d"/><rect x="10" y="7" width="5" height="19" rx="1.5" fill="#4a5160"/><rect x="15" y="14" width="18" height="5" fill="#c9cdd6"/><rect x="33" y="7" width="5" height="19" rx="1.5" fill="#4a5160"/><rect x="39" y="10" width="5" height="13" rx="1.5" fill="#39404d"/></g></svg>' }
+        };
+        return props[tipo] || null;
+      }
+
+      function millsSVG() {
+        return '' +
+        '<svg viewBox="0 0 64 58" width="64" height="58" aria-hidden="true" focusable="false">' +
+          '<g>' +
+            '<path d="M32 26 L14 8 L20 26 Z" fill="#6e4a2f"/><path d="M32 26 L22 4 L28 24 Z" fill="#8a5a36"/><path d="M32 26 L32 2 L36 24 Z" fill="#a5693f"/><path d="M32 26 L42 4 L40 24 Z" fill="#8a5a36"/><path d="M32 26 L50 8 L44 26 Z" fill="#6e4a2f"/>' +
+            '<ellipse cx="32" cy="36" rx="15" ry="12" fill="#7a4e2e"/>' +
+            '<ellipse cx="28" cy="33" rx="7" ry="5" fill="#96633a"/>' +
+            '<path d="M40 30 C46 24 48 18 47 12" stroke="#4a7fb5" stroke-width="4.5" fill="none" stroke-linecap="round"/>' +
+            '<circle cx="47" cy="10" r="5.5" fill="#5b8ec4"/>' +
+            '<path d="M51 9 L57 11.5 L51 13.5 Z" fill="#f2a007"/>' +
+            '<path d="M45 14 C47 18 50 18 51 15 C49 20 44 19 43 15 Z" fill="#d93b3b"/>' +
+            '<circle cx="48.5" cy="9" r="1.3" fill="#101418"/>' +
+            '<line x1="27" y1="47" x2="27" y2="54" stroke="#c98a2d" stroke-width="2.4" stroke-linecap="round"/>' +
+            '<line x1="37" y1="47" x2="37" y2="54" stroke="#c98a2d" stroke-width="2.4" stroke-linecap="round"/>' +
+          '</g>' +
+        '</svg>';
+      }
+
+      function plantaSVG(variante) {
+        const flor = variante === 2
+          ? '<circle cx="7" cy="8" r="2.2" fill="#e88bb0"/><circle cx="19" cy="6" r="2.2" fill="#ffc400"/><circle cx="13" cy="4" r="2" fill="#e88bb0"/>'
+          : "";
+        const folhas = variante === 1
+          ? '<path d="M13 16 C11 10 6 8 4 9 C5 14 9 16 13 16 Z" fill="#3f7a3a"/><path d="M13 16 C15 9 20 7 22 8 C21 14 17 16 13 16 Z" fill="#4c8a44"/>'
+          : '<path d="M13 16 C10 8 4 6 2 7 C3 13 8 16 13 16 Z" fill="#3f7a3a"/>' +
+            '<path d="M13 16 C16 7 22 5 24 6 C23 13 18 16 13 16 Z" fill="#4c8a44"/>' +
+            '<path d="M13 17 C13 10 13 5 13 3" stroke="#4c8a44" stroke-width="2" fill="none"/>';
         return '' +
         '<svg class="planta-svg" viewBox="0 0 26 32" width="26" height="32" aria-hidden="true" focusable="false">' +
-          '<path d="M13 16 C10 8 4 6 2 7 C3 13 8 16 13 16 Z" fill="#3f7a3a"/>' +
-          '<path d="M13 16 C16 7 22 5 24 6 C23 13 18 16 13 16 Z" fill="#4c8a44"/>' +
-          '<path d="M13 17 C13 10 13 5 13 3" stroke="#4c8a44" stroke-width="2" fill="none"/>' +
+          folhas + flor +
           '<path d="M6 18 L20 18 L18 31 L8 31 Z" fill="#8a4b2a"/>' +
           '<rect x="5" y="16" width="16" height="3.5" rx="1" fill="#a05a33"/>' +
         '</svg>';
@@ -615,9 +786,14 @@
           const tapete = document.createElement("div");
           tapete.className = "tapete";
           tapete.setAttribute("aria-hidden", "true");
+          if (sala.tapeteCor) {
+            tapete.style.background =
+              "repeating-linear-gradient(90deg, " + sala.tapeteCor + "30 0 10px, " + sala.tapeteCor + "14 10px 20px)";
+            tapete.style.borderColor = sala.tapeteCor + "66";
+          }
           el.appendChild(tapete);
         }
-        const temTopo = d.janelas || d.quadros || d.luminarias;
+        const temTopo = d.janelas || d.quadros || d.luminarias || sala.tema;
         if (temTopo) {
           const decor = document.createElement("div");
           decor.className = "decor";
@@ -625,9 +801,28 @@
           for (let i = 0; i < (d.janelas || 0); i++) {
             const j = document.createElement("div");
             j.className = "janela";
+            const n1 = document.createElement("span");
+            n1.className = "nuvem";
+            const n2 = document.createElement("span");
+            n2.className = "nuvem n2";
+            j.appendChild(n1);
+            j.appendChild(n2);
             decor.appendChild(j);
           }
+          if (sala.tema) {
+            const qt = document.createElement("div");
+            qt.className = "quadro-tema";
+            qt.innerHTML = arteTemaSVG(sala.tema);
+            decor.appendChild(qt);
+            if (sala.temaLegenda) {
+              const leg = document.createElement("span");
+              leg.className = "quadro-legenda";
+              leg.textContent = sala.temaLegenda;
+              decor.appendChild(leg);
+            }
+          }
           for (let i = 0; i < (d.quadros || 0); i++) {
+            if (sala.tema && i === 0) continue; /* o primeiro quadro vira o quadrozinho temático */
             const q = document.createElement("div");
             q.className = "quadro-parede";
             q.innerHTML = favoSVG();
@@ -642,11 +837,31 @@
         }
         for (let i = 0; i < (d.plantas || 0); i++) {
           const p = document.createElement("div");
-          p.className = "planta " + (i % 2 === 0 ? "esq" : "dir");
+          p.className = "planta " + (i % 2 === 0 ? "esq" : "dir") + (i === 1 ? " pequena" : "");
           p.setAttribute("aria-hidden", "true");
-          p.innerHTML = plantaSVG();
+          p.innerHTML = plantaSVG(i === 1 ? 2 : i);
           el.appendChild(p);
         }
+      }
+
+      function renderProps(sala, el) {
+        if (!sala.props || !sala.props.length) return;
+        const linha = document.createElement("div");
+        linha.className = "props";
+        linha.setAttribute("aria-hidden", "true");
+        sala.props.forEach(function (tipo) {
+          const prop = propSVG(tipo);
+          if (!prop) return;
+          const wrap = document.createElement("div");
+          wrap.className = "prop";
+          wrap.innerHTML = prop.svg;
+          const nome = document.createElement("span");
+          nome.className = "prop-nome";
+          nome.textContent = prop.nome;
+          wrap.appendChild(nome);
+          linha.appendChild(wrap);
+        });
+        el.appendChild(linha);
       }
 
       function criarMovel(robo, setor) {
@@ -663,16 +878,21 @@
 
         const plaq = document.createElement("div");
         plaq.className = "plaquinha";
+        if (robo.identidade) plaq.style.borderTop = "3px solid " + robo.identidade.cor;
+        const nomeLinha = document.createElement("span");
+        nomeLinha.className = "nome-linha";
+        if (robo.identidade) nomeLinha.appendChild(seloIdHTML(robo.identidade));
         const nome = document.createElement("span");
         nome.className = "nome";
         nome.textContent = robo.nome;
+        nomeLinha.appendChild(nome);
+        plaq.appendChild(nomeLinha);
         const est = document.createElement("span");
         est.className = "estado";
         est.appendChild(pontoHTML(robo.estado));
         const estTexto = document.createElement("span");
         estTexto.textContent = robo.estado;
         est.appendChild(estTexto);
-        plaq.appendChild(nome);
         plaq.appendChild(est);
         movel.appendChild(plaq);
 
@@ -700,6 +920,8 @@
           sub.textContent = sala.subtitulo;
           el.appendChild(sub);
         }
+
+        renderProps(sala, el);
 
         if (sala.tipo === "mesas") {
           const mesas = document.createElement("div");
@@ -805,15 +1027,20 @@
         balao.className = "balao";
         btn.appendChild(balao);
 
+        const emote = document.createElement("span");
+        emote.className = "emote";
+        emote.setAttribute("aria-hidden", "true");
+        btn.appendChild(emote);
+
         const wrap = document.createElement("span");
-        wrap.innerHTML = abelhaSVG((indice % 7) * 0.35);
+        wrap.innerHTML = abelhaSVG((indice % 7) * 0.35, robo);
         btn.appendChild(wrap.firstChild);
 
         btn.addEventListener("click", function () { abrirPainel(robo, setor); });
         camada.appendChild(btn);
 
         const abelha = {
-          robo: robo, setor: setor, el: btn, balao: balao,
+          robo: robo, setor: setor, el: btn, balao: balao, emote: emote,
           casa: { x: 0, y: 0 }, pos: { x: 0, y: 0 },
           ocupada: false, timers: []
         };
@@ -879,7 +1106,7 @@
         const cab = document.createElement("div");
         cab.className = "cab";
         const ab = document.createElement("div");
-        ab.innerHTML = abelhaSVG(0);
+        ab.innerHTML = abelhaSVG(0, robo);
         cab.appendChild(ab.firstChild);
         const cabTxt = document.createElement("div");
         const h3 = document.createElement("h3");
@@ -906,6 +1133,15 @@
 
         campo("Função", robo.funcao);
         if (robo.faixa) campo("Faixa", robo.faixa);
+        if (robo.identidade) {
+          const idWrap = document.createElement("span");
+          idWrap.style.display = "inline-flex";
+          idWrap.style.alignItems = "center";
+          idWrap.style.gap = "8px";
+          idWrap.appendChild(seloIdHTML(robo.identidade));
+          idWrap.appendChild(document.createTextNode(robo.identidade.rotulo));
+          campo("Identidade visual", idWrap);
+        }
 
         const estadoWrap = document.createElement("span");
         const linha = document.createElement("span");
@@ -967,6 +1203,23 @@
         a.timers.push(setTimeout(function () { a.balao.classList.remove("visivel"); }, ms));
       }
 
+      /* emote curto coerente com o estado (sem poluir: some sozinho) */
+      const EMOTES = {
+        "Ocioso":         { texto: "Zzz", alerta: false },
+        "Bloqueado":      { texto: "!",   alerta: true },
+        "Sobrecarregado": { texto: "!!",  alerta: true },
+        "Degradado":      { texto: "!",   alerta: true },
+        "Recuperando":    { texto: "…",   alerta: false }
+      };
+      function mostrarEmote(a, ms) {
+        const e = EMOTES[a.robo.estado];
+        if (!e || !a.emote) return;
+        a.emote.textContent = e.texto;
+        a.emote.classList.toggle("alerta", e.alerta);
+        a.emote.classList.add("visivel");
+        a.timers.push(setTimeout(function () { a.emote.classList.remove("visivel"); }, ms || 2800));
+      }
+
       function irPara(a, destino, duracao, aoChegar) {
         a.el.style.transitionDuration = duracao + "s";
         a.el.classList.add("andando");
@@ -1009,6 +1262,7 @@
         a.ocupada = true;
         const fala = a.robo.falas[Math.floor(Math.random() * a.robo.falas.length)];
         mostrarBalao(a, fala, 5200);
+        if (Math.random() < 0.45) mostrarEmote(a, 3000);
         a.timers.push(setTimeout(function () { a.ocupada = false; }, 5400));
       }
 
@@ -1036,6 +1290,16 @@
           a.el.style.top = a.casa.y + "px";
           a.pos = { x: a.casa.x, y: a.casa.y };
         });
+        /* Mills acompanha a planta quando o formato muda */
+        try {
+          const am = destinoAncora("sistema");
+          if (am && mills.el.parentNode) {
+            mills.el.style.transitionDuration = "0s";
+            mills.pos = { x: am.x + 30, y: am.y + 30 };
+            mills.el.style.left = mills.pos.x + "px";
+            mills.el.style.top = mills.pos.y + "px";
+          }
+        } catch (e) {}
       }
 
       /* ---------- relógio e ciclo de luz do dia ---------- */
@@ -1126,6 +1390,47 @@
       btnLive.addEventListener("click", entrarLive);
       btnSairLive.addEventListener("click", sairLive);
 
+      /* ---------- Mills, o peru mascote: passeia devagar pelo escritório ---------- */
+      const millsEl = document.createElement("div");
+      millsEl.id = "mills";
+      millsEl.setAttribute("aria-hidden", "true");
+      const millsBalao = document.createElement("span");
+      millsBalao.className = "mills-balao";
+      millsEl.appendChild(millsBalao);
+      const millsWrap = document.createElement("span");
+      millsWrap.innerHTML = millsSVG();
+      millsEl.appendChild(millsWrap.firstChild);
+      const mills = { el: millsEl, balao: millsBalao, pos: { x: 40, y: 40 }, timers: [] };
+
+      function millsBalaoMostrar(texto, ms) {
+        mills.balao.textContent = texto;
+        mills.balao.classList.add("visivel");
+        mills.timers.push(setTimeout(function () { mills.balao.classList.remove("visivel"); }, ms));
+      }
+      function millsPassear() {
+        const ids = Object.keys(salasPorId);
+        const salaId = ids[Math.floor(Math.random() * ids.length)];
+        const ancora = destinoAncora(salaId);
+        if (!ancora) return;
+        const destino = { x: ancora.x + 14, y: ancora.y + 26 };
+        const dx = destino.x - mills.pos.x, dy = destino.y - mills.pos.y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        const dur = Math.min(16, Math.max(6, dist / 55)); /* devagar, como um peru passeando */
+        mills.el.style.transitionDuration = dur + "s";
+        mills.el.style.left = destino.x + "px";
+        mills.el.style.top = destino.y + "px";
+        mills.pos = destino;
+        if (Math.random() < 0.55) {
+          mills.timers.push(setTimeout(function () {
+            millsBalaoMostrar(ESTADO.mascote.falas[Math.floor(Math.random() * ESTADO.mascote.falas.length)], 3200);
+          }, dur * 1000 + 400));
+        }
+      }
+      function cicloMills() {
+        millsPassear();
+        mills.timers.push(setTimeout(cicloMills, 20000 + Math.random() * 14000));
+      }
+
       /* ---------- montagem da cena (tudo nasce do ESTADO) ---------- */
       ESTADO.salas.forEach(function (sala) { cena.appendChild(renderSala(sala)); });
 
@@ -1138,6 +1443,8 @@
           criarAbelha(robo, sala.titulo, camadaAbelhas, indiceAbelha++);
         });
       });
+
+      cena.appendChild(millsEl);
 
       const luz = document.createElement("div");
       luz.className = "luz-ambiente";
@@ -1153,6 +1460,13 @@
         posicionarEmCasa(true);
         if (viewport.clientWidth < larguraCena() + 20) caberNaTela(); else aplicarZoom();
         setTimeout(function () { posicionarEmCasa(true); }, 450);
+        /* Mills começa no canto do escritório e sai passeando devagar */
+        const ancoraMills = destinoAncora("sistema") || { x: 60, y: 60 };
+        mills.pos = { x: ancoraMills.x + 30, y: ancoraMills.y + 30 };
+        mills.el.style.transitionDuration = "0s";
+        mills.el.style.left = mills.pos.x + "px";
+        mills.el.style.top = mills.pos.y + "px";
+        setTimeout(cicloMills, 6000);
         setInterval(cicloDeVida, 2600);
         setTimeout(cicloDeVida, 500);
         setTimeout(cicloDeVida, 1300);
