@@ -10,6 +10,10 @@ setor, função e estado. A Colmeia Viva é a janela pública dessa operação: 
 2D em vista de cima onde você vê as abelhinhas nas mesas, andando entre as salas, com
 balãozinho mostrando a tarefa do momento.
 
+## Status agora (imagem que se atualiza sozinha)
+
+[![Status da Colmeia](status.svg)](https://sistema-colmeia.github.io/colmeia-viva/)
+
 ## O que você está vendo
 
 - **9 salas**: Presidência, Produção, Pesquisa, Financeiro, Sistema e Vigias, QA,
