@@ -685,7 +685,7 @@
             <button type="button" id="btn-leve" aria-pressed="false">Modo leve</button>
           </div>
           <div class="grupo-controle">
-            <button type="button" id="btn-som" aria-pressed="false" aria-label="Ligar ou desligar o jazz de fundo"><span class="icone-som" aria-hidden="true">♪</span> Som</button>
+            <button type="button" id="btn-som" class="ativo" aria-pressed="true" aria-label="Desligar o jazz de fundo"><span class="icone-som" aria-hidden="true">♪</span> Desligar som</button>
           </div>
           <div class="grupo-controle">
             <button type="button" id="btn-live"><span class="rec"></span>Modo Live</button>
@@ -726,7 +726,7 @@
     </div>
 
     <button type="button" id="sair-live">Sair do Modo Live</button>
-    <button type="button" id="btn-som-fixo" aria-label="Ligar ou desligar o jazz de fundo">♪</button>
+    <button type="button" id="btn-som-fixo" aria-label="Desligar o jazz de fundo">♪</button>
     <audio id="jazz" preload="none"></audio>
     <aside class="painel" id="painel" aria-live="polite" aria-label="Detalhes da abelhinha selecionada"></aside>
 
@@ -2146,7 +2146,12 @@
       /* =====================================================================
          SOM — playlist de jazz suave (5 faixas em sequência, sem fim):
          quando uma faixa acaba, a próxima começa sozinha; no fim da
-         quinta, volta pra primeira. Só começa no toque (nunca autoplay).
+         quinta, volta pra primeira. A página JÁ NASCE com a música LIGADA:
+         tenta tocar sozinha na abertura e, se o navegador bloquear o som
+         automático, o PRIMEIRO toque/clique em qualquer lugar da página
+         inicia a playlist — sem precisar achar o botão de som. O botão
+         de som é o interruptor: tocando, ele DESLIGA; desligado, ele
+         liga de volta. Se o visitante desligar, gesto nenhum religa.
          ===================================================================== */
       const JAZZ_BASE = "https://sistema-colmeia.github.io/colmeia-viva/";
       const JAZZ_PLAYLIST = ["jazz-1.mp3", "jazz-2.mp3", "jazz-3.mp3", "jazz-4.mp3", "jazz-5.mp3"];
@@ -2174,24 +2179,75 @@
       }, true);
       const btnSom = document.getElementById("btn-som");
       const btnSomFixo = document.getElementById("btn-som-fixo");
-      let somLigado = false;
+      /* estado padrão: música LIGADA (é a intenção da página desde a abertura) */
+      let somLigado = true;
+      /* uma vez que o visitante desliga no botão, nenhum gesto religa sozinho */
+      let visitanteDesligou = false;
+      /* o gesto-inicial (primeiro toque em qualquer lugar) só vale uma vez */
+      let primeiroGestoUsado = false;
       function refletirSom() {
         btnSom.setAttribute("aria-pressed", somLigado ? "true" : "false");
         btnSom.classList.toggle("ativo", somLigado);
+        btnSom.setAttribute("aria-label", somLigado ? "Desligar o jazz de fundo" : "Ligar o jazz de fundo");
+        const iconeSom = btnSom.querySelector(".icone-som");
+        if (iconeSom) iconeSom.textContent = somLigado ? "♪" : "—";
+        /* o texto ao lado do ícone diz a ação do clique: desligar ou ligar */
+        for (let i = 0; i < btnSom.childNodes.length; i++) {
+          if (btnSom.childNodes[i].nodeType === 3) btnSom.childNodes[i].textContent = somLigado ? " Desligar som" : " Ligar som";
+        }
         btnSomFixo.textContent = somLigado ? "♪" : "—";
+        btnSomFixo.setAttribute("aria-label", somLigado ? "Desligar o jazz de fundo" : "Ligar o jazz de fundo");
         btnSomFixo.style.opacity = somLigado ? "1" : "0.65";
       }
-      function alternarSom() {
-        if (somLigado) { jazz.pause(); somLigado = false; refletirSom(); }
-        else {
+      /* tenta tocar respeitando a intenção atual; se o navegador bloquear
+         (autoplay sem gesto), a intenção continua LIGADA e o primeiro
+         gesto do visitante completa o início — nunca desliga sozinho. */
+      function tentarTocar() {
+        if (!somLigado || visitanteDesligou) return;
+        try {
           const p = jazz.play();
-          if (p && p.then) p.then(function () { somLigado = true; refletirSom(); }).catch(function () { somLigado = false; refletirSom(); });
-          else { somLigado = true; refletirSom(); }
+          if (p && p.catch) p.catch(function () {});
+        } catch (e) {}
+      }
+      function alternarSom() {
+        if (somLigado) {
+          jazz.pause();
+          somLigado = false;
+          visitanteDesligou = true; /* escolha respeitada: gesto nenhum religa */
+          refletirSom();
+        } else {
+          somLigado = true;
+          refletirSom();
+          try {
+            const p = jazz.play();
+            if (p && p.catch) p.catch(function () {});
+          } catch (e) {}
         }
       }
       btnSom.addEventListener("click", alternarSom);
       btnSomFixo.addEventListener("click", alternarSom);
       refletirSom();
+      /* 1) tentativa automática já na abertura da página */
+      tentarTocar();
+      /* 2) se o navegador bloqueou, o PRIMEIRO gesto em qualquer lugar
+         da página inicia a música (uma vez só, e nunca se já desligou).
+         Toque no próprio botão de som não passa por aqui: quem decide
+         ali é o botão (desligar). */
+      function primeiroGesto(ev) {
+        if (primeiroGestoUsado) return;
+        primeiroGestoUsado = true;
+        document.removeEventListener("pointerdown", primeiroGesto, true);
+        document.removeEventListener("click", primeiroGesto, true);
+        if (ev && ev.target && ev.target.closest && ev.target.closest("#btn-som, #btn-som-fixo")) return;
+        tentarTocar();
+      }
+      document.addEventListener("pointerdown", primeiroGesto, true);
+      document.addEventListener("click", primeiroGesto, true);
+      /* Modo Live segue a mesma regra: entrou com a música ligada e o
+         visitante nunca desligou, garante o jazz tocando lá também. */
+      document.getElementById("btn-live").addEventListener("click", function () {
+        if (somLigado && !visitanteDesligou) tentarTocar();
+      });
 
       /* =====================================================================
          JARDIM DOS VISITANTES — cada pessoa na página é uma abelhinha
