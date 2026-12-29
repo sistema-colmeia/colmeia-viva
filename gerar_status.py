@@ -45,5 +45,13 @@ for i, s in enumerate(e['salas']):
         yy += 24
 p.append(f'<text x="40" y="{H-16}" font-family="Verdana,sans-serif" font-size="12" fill="#AAA59B">Retrato v1 da operação (mesmo estado da página). Imagem regenerada automaticamente pelo GitHub Actions a cada 30 min.</text>')
 p.append('</svg>')
-open('status.svg', 'w', encoding='utf-8').write('\n'.join(p))
+novo = '\n'.join(p)
+import os, re
+if os.path.exists('status.svg'):
+    velho = open('status.svg', encoding='utf-8').read()
+    norm = lambda t: re.sub(r'atualizado em [^<]+', 'atualizado em X', t)
+    if norm(velho) == norm(novo):
+        print('status.svg sem mudança real — arquivo mantido, robô não commita')
+        raise SystemExit(0)
+open('status.svg', 'w', encoding='utf-8').write(novo)
 print('status.svg gerado:', agora.isoformat(), '|', resumo)
