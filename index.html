@@ -11,6 +11,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet" />
     <style>
       button, [role="button"] { min-height: 2.25rem; }
+      /* toque duplo rápido (quando o 1º toque "não responde") não vira zoom
+         de página na webview; pinça e rolagem seguem livres */
+      button, [role="button"], .sala, .abelha-movel, #mills, input { touch-action: manipulation; }
       body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
     </style>
     <style>
@@ -209,7 +212,7 @@
       .plaquinha .nome-linha { display: flex; align-items: center; justify-content: center; gap: 6px; }
       /* Mills, o peru mascote */
       #mills {
-        position: absolute; width: 64px; z-index: 29; pointer-events: none;
+        position: absolute; width: 64px; z-index: 29; pointer-events: auto; cursor: pointer;
         transition-property: left, top; transition-timing-function: linear;
         filter: drop-shadow(0 4px 5px rgba(0,0,0,0.45));
       }
@@ -540,7 +543,7 @@
       .jardim-nome input, .jardim-fala input {
         flex: 1; min-width: 0; min-height: 2.4rem; border-radius: 9px; border: 1px solid #4a6b35;
         background: rgba(8, 18, 4, 0.72); color: #fff; padding: 0 10px;
-        font-family: inherit; font-size: 0.9rem;
+        font-family: inherit; font-size: 1rem; /* 16px: abaixo disso o iPhone dá zoom automático ao tocar no campo */
       }
       .jardim-nome input::placeholder, .jardim-fala input::placeholder { color: #8fa87c; }
       .jardim-nome button, .jardim-fala button {
@@ -1281,7 +1284,15 @@
           el.appendChild(escada);
         }
 
-        el.addEventListener("click", function () { focarSala(sala.id); });
+        el.addEventListener("click", function (ev) {
+          /* toque colado numa abelhinha (no balãozinho dela, no emote ou
+             a poucos pixels — ela vive se mexendo) é toque NA abelhinha:
+             abre a ficha dela, nunca o zoom da sala */
+          const alvo = alvoPertoDoToque(ev.clientX, ev.clientY);
+          if (alvo === "mills") { abrirPainelMills(); return; }
+          if (alvo) { abrirPainel(alvo.robo, alvo.setor); return; }
+          focarSala(sala.id);
+        });
         el.title = "Tocar para aproximar e ver a sala";
         return el;
       }
@@ -1305,7 +1316,12 @@
         wrap.innerHTML = abelhaSVG((indice % 7) * 0.35, robo);
         btn.appendChild(wrap.firstChild);
 
-        btn.addEventListener("click", function () { abrirPainel(robo, setor); });
+        btn.addEventListener("click", function (ev) {
+          /* zoom é comportamento de SALA, nunca de abelhinha: o clique
+             na abelhinha abre SÓ a ficha dela e não vaza pra cena */
+          ev.stopPropagation();
+          abrirPainel(robo, setor);
+        });
         camada.appendChild(btn);
 
         const abelha = {
@@ -1444,7 +1460,7 @@
         painel.appendChild(acoes);
 
         painel.classList.add("aberto");
-        fechar.focus();
+        fechar.focus({ preventScroll: true });
       }
 
       /* ---------- painel da sala e dos avisos ---------- */
@@ -1518,7 +1534,7 @@
           painel.appendChild(ul2);
         }
         painel.classList.add("aberto");
-        fechar.focus();
+        fechar.focus({ preventScroll: true });
       }
 
       function abrirPainelAviso(aviso) {
@@ -1544,7 +1560,55 @@
         origem.textContent = "Aviso fixado no Quadro da Colmeia.";
         painel.appendChild(origem);
         painel.classList.add("aberto");
-        fechar.focus();
+        fechar.focus({ preventScroll: true });
+      }
+
+      /* ---------- alvo do toque: abelhinha/Mills têm prioridade sobre a sala ----------
+         O balãozinho e o emote da abelhinha ficam FORA da caixa do botão dela
+         e com pointer-events desligado; o Mills idem. Um toque ali (ou a
+         poucos pixels de uma abelhinha que acabou de se mexer) caía na sala
+         embaixo e disparava o zoom. Este teste devolve quem estava sob o
+         toque: a abelhinha, "mills", ou null (aí sim é toque na sala). */
+      function alvoPertoDoToque(clientX, clientY) {
+        if (!clientX && !clientY) return null; /* clique por teclado: sem ponto, sem desvio */
+        function dentro(r, folgaTopo, folga) {
+          return clientX >= r.left - folga && clientX <= r.right + folga &&
+                 clientY >= r.top - folgaTopo && clientY <= r.bottom + folga;
+        }
+        try {
+          if (typeof mills !== "undefined" && mills.el && dentro(mills.el.getBoundingClientRect(), 34, 8)) return "mills";
+        } catch (e) {}
+        for (let i = 0; i < abelhas.length; i++) {
+          if (dentro(abelhas[i].el.getBoundingClientRect(), 42, 8)) return abelhas[i];
+        }
+        return null;
+      }
+
+      /* ---------- ficha do Mills ---------- */
+      function abrirPainelMills() {
+        painel.innerHTML = "";
+        const fechar = document.createElement("button");
+        fechar.type = "button";
+        fechar.className = "fechar";
+        fechar.setAttribute("aria-label", "Fechar painel");
+        fechar.textContent = "✕";
+        fechar.addEventListener("click", function () { fecharPainel(); if (salaFocada) desfocarSala(); });
+        painel.appendChild(fechar);
+        const h3 = document.createElement("h3");
+        h3.textContent = ESTADO.mascote.nome;
+        h3.style.marginBottom = "10px";
+        painel.appendChild(h3);
+        const p = document.createElement("p");
+        p.style.fontSize = "1.02rem";
+        p.style.lineHeight = "1.6";
+        p.textContent = ESTADO.mascote.descricao;
+        painel.appendChild(p);
+        const origem = document.createElement("p");
+        origem.style.color = "var(--texto-fraco)";
+        origem.textContent = "Mascote da casa — ele passeia pelo escritório quando quer.";
+        painel.appendChild(origem);
+        painel.classList.add("aberto");
+        fechar.focus({ preventScroll: true });
       }
 
       /* ---------- câmera: focar sala, seguir abelhinha ---------- */
@@ -1626,7 +1690,10 @@
         if (seguirTimer) { clearInterval(seguirTimer); seguirTimer = null; }
       }
 
-      function fecharPainel() { painel.classList.remove("aberto"); }
+      function fecharPainel() {
+        painel.classList.remove("aberto");
+        pararDeSeguir(); /* sem ficha aberta, a câmera não fica seguindo ninguém sozinha */
+      }
       viewport.addEventListener("click", function (e) {
         if (e.target === viewport || e.target === palco || e.target === cena) desfocarSala();
       });
@@ -1870,7 +1937,16 @@
       /* ---------- Mills, o peru mascote: passeia devagar pelo escritório ---------- */
       const millsEl = document.createElement("div");
       millsEl.id = "mills";
-      millsEl.setAttribute("aria-hidden", "true");
+      /* Mills é tocável: tocar nele mostra a ficha dele — o toque NÃO
+         atravessa mais pra sala embaixo (era outro caminho do zoom errado) */
+      millsEl.setAttribute("role", "button");
+      millsEl.setAttribute("tabindex", "0");
+      millsEl.setAttribute("aria-label", "Mills, o peru mascote da Colmeia — tocar para ver a ficha dele");
+      millsEl.title = "Mills, o peru mascote — tocar para ver a ficha dele";
+      millsEl.addEventListener("click", function (ev) { ev.stopPropagation(); abrirPainelMills(); });
+      millsEl.addEventListener("keydown", function (ev) {
+        if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); abrirPainelMills(); }
+      });
       const millsBalao = document.createElement("span");
       millsBalao.className = "mills-balao";
       millsEl.appendChild(millsBalao);
