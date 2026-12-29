@@ -1,5 +1,5 @@
 {
- "geradoEm": "29/12/2026 19:43",
+ "geradoEm": "29/12/2026 20:16",
  "fonte": "estados reais lidos dos arquivos dos setores (regras no atualizador)",
  "salas": [
   {
@@ -42,7 +42,7 @@
     },
     {
      "nome": "Atlas",
-     "estado": "Focado",
+     "estado": "Esperando",
      "tarefa": ""
     },
     {
@@ -82,7 +82,7 @@
     },
     {
      "nome": "Apoliom",
-     "estado": "Focado",
+     "estado": "Esperando",
      "tarefa": ""
     }
    ]
@@ -92,17 +92,17 @@
    "abelhas": [
     {
      "nome": "Ralo",
-     "estado": "Focado",
+     "estado": "Esperando",
      "tarefa": ""
     },
     {
      "nome": "Crachá",
-     "estado": "Focado",
+     "estado": "Esperando",
      "tarefa": ""
     },
     {
      "nome": "Corretor do Presidente",
-     "estado": "Focado",
+     "estado": "Esperando",
      "tarefa": ""
     },
     {
