@@ -48,4 +48,7 @@ de capacidade amarrada a permissão real — nada de estatística de mentira.
 Sistema Colmeia — por Hiago Pressidone · https://sistemacolmeia.online
 
 ---
-Trilha de fundo da página: trecho de "Jazz Funk no1 (saxophone)" — CC BY-SA 4.0, via Wikimedia Commons (loop editado, volume baixo).
+Trilha de fundo da página (5 faixas em sequência, volume baixo; licenças livres, via Wikimedia Commons):
+- jazz-1/jazz-2: "Jazz Funk no1 (saxophone)" e versão sem guitarra — CC BY-SA 4.0
+- jazz-3: "Cm Blues with Jazz Solo" — CC BY 2.5 · jazz-4: "II-V-I Jazz Improv" — CC BY 2.5
+- jazz-5: "Embraceable You" (tenor sax, JGrandgagnage) — CC BY-SA 4.0
