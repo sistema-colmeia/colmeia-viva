@@ -1,5 +1,5 @@
 {
- "geradoEm": "30/12/2026 07:17",
+ "geradoEm": "30/12/2026 07:27",
  "fonte": "estados reais lidos dos arquivos dos setores (regras no atualizador)",
  "salas": [
   {
@@ -47,7 +47,7 @@
     },
     {
      "nome": "Juiz das Ideias",
-     "estado": "Focado",
+     "estado": "Esperando",
      "tarefa": ""
     }
    ]
