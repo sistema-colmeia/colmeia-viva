@@ -627,6 +627,137 @@
         #jardim-vagas { grid-template-columns: repeat(3, 1fr); }
       }
 
+      /* ---------- a mudança: filme 2D + duas colmeias ---------- */
+      #jardim { scroll-margin-top: 10px; }
+      .mudanca { margin-bottom: 12px; }
+      .filme {
+        position: relative; height: 300px; border: 1px solid var(--linha); border-radius: 18px;
+        overflow: hidden; margin-bottom: 12px;
+        background: linear-gradient(180deg, #1d2a3d 0%, #263850 54%, #191510 54.4%, #14100a 100%);
+      }
+      .filme-titulo {
+        position: absolute; top: 10px; left: 12px; z-index: 9;
+        background: rgba(10, 8, 4, 0.82); border: 1px solid rgba(255,255,255,0.16);
+        padding: 5px 11px; border-radius: 999px;
+        font-size: 0.74rem; font-weight: 700; letter-spacing: 0.12em; color: #ffe9a8;
+      }
+      .filme .chao {
+        position: absolute; left: 0; right: 0; bottom: 0; height: 10%;
+        background: linear-gradient(180deg, #2a2113, #191510); border-top: 2px solid #3d3524;
+      }
+      .predio {
+        position: absolute; bottom: 10%; width: 29%; height: 74%;
+        background: #241c0d; border: 2px solid var(--linha-forte); border-radius: 12px 12px 6px 6px;
+        overflow: hidden;
+      }
+      .predio.prime { left: 2%; }
+      .predio.dois { right: 2%; background: #152a17; border-color: #2f5d33; }
+      .predio .placa {
+        position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 3;
+        background: var(--mel); color: #191204; font-weight: 700; font-size: 0.78rem;
+        padding: 3px 10px; border-radius: 999px; letter-spacing: 0.06em; white-space: nowrap;
+      }
+      .predio.dois .placa { background: #35c759; color: #08130a; }
+      .predio i { position: absolute; width: 13%; height: 11%; background: rgba(255, 220, 120, 0.75); border-radius: 2px; }
+      .predio.dois i { background: rgba(160, 255, 170, 0.65); }
+      .gelo {
+        position: absolute; inset: 0; z-index: 2; pointer-events: none;
+        background: linear-gradient(180deg, rgba(140, 200, 255, 0.40), rgba(90, 150, 230, 0.26));
+        opacity: 0; animation: geloFilme 26s linear infinite;
+      }
+      .floco {
+        position: absolute; top: 42px; left: 50%; transform: translateX(-50%); z-index: 3;
+        font-size: 1.25rem; opacity: 0; animation: geloFilme 26s linear infinite; pointer-events: none;
+      }
+      @keyframes geloFilme { 0%, 17% { opacity: 0; } 27%, 93% { opacity: 1; } 99%, 100% { opacity: 0; } }
+      .ponte {
+        position: absolute; left: 31.5%; width: 37%; top: 57%; height: 12px; z-index: 1;
+        background: repeating-linear-gradient(90deg, #8a6d2f 0 16px, #6e5622 16px 32px);
+        border-radius: 6px; box-shadow: 0 3px 6px rgba(0,0,0,0.5);
+      }
+      .ponte::before, .ponte::after {
+        content: ""; position: absolute; top: 12px; width: 8px; height: 54px; background: #57492a;
+      }
+      .ponte::before { left: 12%; } .ponte::after { right: 12%; }
+      .ponte-rotulo {
+        position: absolute; left: 50%; top: calc(57% + 20px); transform: translateX(-50%); z-index: 1;
+        font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--texto-fraco);
+      }
+      .mesinha {
+        position: absolute; width: 34px; height: 8px; z-index: 1;
+        background: var(--mesa-topo); border-radius: 3px; box-shadow: 0 2px 3px rgba(0,0,0,0.5);
+      }
+      .filme-abelha { position: absolute; width: 46px; height: 55px; margin-left: -23px; margin-top: -27px; z-index: 5; }
+      .filme-abelha svg { width: 46px; height: 55px; display: block; filter: drop-shadow(0 3px 3px rgba(0,0,0,0.45)); }
+      .filme-abelha .bob { display: block; animation: bobFilme 1.5s ease-in-out infinite; }
+      @keyframes bobFilme { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-4px) rotate(2deg); } }
+      .filme-abelha.v1 { left: 9%; top: 50%; animation: voo1 26s linear infinite; }
+      .filme-abelha.v2 { left: 17%; top: 62%; animation: voo2 26s linear infinite; }
+      .filme-abelha.v3 { left: 25%; top: 50%; animation: voo3 26s linear infinite; }
+      .filme-abelha.v4 { left: 13%; top: 36%; animation: voo4 26s linear infinite; }
+      @keyframes voo1 {
+        0% { left: 9%; top: 50%; opacity: 0; } 3% { opacity: 1; }
+        17%, 28% { left: 9%; top: 50%; }
+        44% { left: 50%; top: 38%; } 60%, 93% { left: 71%; top: 50%; opacity: 1; }
+        97%, 100% { left: 9%; top: 50%; opacity: 0; }
+      }
+      @keyframes voo2 {
+        0% { left: 17%; top: 62%; opacity: 0; } 3% { opacity: 1; }
+        23%, 34% { left: 17%; top: 62%; }
+        50% { left: 50%; top: 44%; } 66%, 93% { left: 79%; top: 62%; opacity: 1; }
+        97%, 100% { left: 17%; top: 62%; opacity: 0; }
+      }
+      @keyframes voo3 {
+        0% { left: 25%; top: 50%; opacity: 0; } 3% { opacity: 1; }
+        29%, 40% { left: 25%; top: 50%; }
+        56% { left: 52%; top: 30%; } 72%, 93% { left: 87%; top: 50%; opacity: 1; }
+        97%, 100% { left: 25%; top: 50%; opacity: 0; }
+      }
+      @keyframes voo4 {
+        0% { left: 13%; top: 36%; opacity: 0; } 3% { opacity: 1; }
+        20%, 31% { left: 13%; top: 36%; }
+        47% { left: 48%; top: 32%; } 63%, 93% { left: 75%; top: 36%; opacity: 1; }
+        97%, 100% { left: 13%; top: 36%; opacity: 0; }
+      }
+      .filme-abelha.guarda { left: 6%; top: 76%; animation: patrulhaFilme 9s ease-in-out infinite; }
+      @keyframes patrulhaFilme { 0%, 100% { left: 6%; top: 76%; } 50% { left: 25%; top: 76%; } }
+      .filme .cofre { position: absolute; left: 14%; top: 80%; z-index: 2; line-height: 0; }
+      .mini-rotulo {
+        position: absolute; z-index: 2; font-size: 0.66rem; font-weight: 700;
+        letter-spacing: 0.07em; text-transform: uppercase; color: var(--texto-fraco);
+      }
+      .duas-colmeias { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .colmeia-card {
+        background: var(--bg-2); border: 1px solid var(--linha); border-radius: 14px; padding: 12px 14px;
+      }
+      .colmeia-card.prime-card { border-color: #3e5a78; background: linear-gradient(180deg, rgba(90, 150, 230, 0.10), var(--bg-2)); }
+      .colmeia-card h3 { margin: 0; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+      .selo { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; padding: 3px 9px; border-radius: 999px; white-space: nowrap; }
+      .selo.gelo { background: #274b73; color: #cfe8ff; }
+      .selo.vivo { background: #12351c; color: #7ed957; display: inline-flex; gap: 6px; align-items: center; }
+      .selo.vivo .rec { width: 8px; height: 8px; border-radius: 50%; background: #35c759; animation: piscar 1.6s ease-in-out infinite; }
+      .colmeia-card ul { margin: 8px 0 0; padding: 0; list-style: none; font-size: 0.88rem; color: var(--texto-suave); display: grid; gap: 4px; }
+      #dc-resumo { font-size: 0.88rem; color: var(--texto-suave); margin-top: 6px; }
+      #dc-salas { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+      .dc-chip {
+        display: inline-flex; align-items: center; gap: 6px;
+        background: #171410; border: 1px solid var(--linha); border-radius: 999px;
+        padding: 3px 9px; font-size: 0.74rem; color: var(--texto-suave);
+      }
+      .dc-chip .pontinhos { display: inline-flex; gap: 3px; }
+      .dc-chip .pontinhos .ponto { width: 8px; height: 8px; box-shadow: none; }
+      @media (max-width: 700px) {
+        .filme { height: 240px; }
+        .duas-colmeias { grid-template-columns: 1fr; }
+      }
+      body.modo-leve .filme-abelha, body.modo-leve .filme-abelha .bob,
+      body.modo-leve .gelo, body.modo-leve .floco { animation: none; }
+      body.modo-leve .gelo { opacity: 0.45; }
+      @media (prefers-reduced-motion: reduce) {
+        .filme-abelha, .filme-abelha .bob, .gelo, .floco { animation: none !important; }
+        .gelo { opacity: 0.45; }
+      }
+
       @media (prefers-reduced-motion: reduce) {
         .vaga.eu .vaga-abelha { animation: none; }
         .nuvem, #mills svg { animation: none; }
@@ -641,13 +772,13 @@
   <body>
     <div class="pagina">
       <div class="intro">
-        <p><strong>O escritório da Colmeia, visto de cima — e ao vivo.</strong> As abelhinhas trabalham, passeiam entre as salas e mostram o que estão fazendo. Toque numa <strong>sala</strong> para aproximar e conhecer, numa <strong>abelhinha</strong> para ver a ficha e segui-la, ou faça a <strong>Visita guiada</strong>.</p>
-        <p class="dica">No celular: arraste para passear pelo escritório. Tocou numa sala e aproximou? Toque nela de novo, no botão “Vista geral” ou no fundo da cena para voltar. Para transmitir, use o Modo Live.</p>
+        <p><strong>Colmeia Viva</strong> — o escritório 2D das abelhinhas, ao vivo.</p>
+        <p class="dica">Você começa no jardim. Role pra ver a mudança e o escritório.</p>
       </div>
 
       <aside id="jardim" aria-label="Jardim dos visitantes">
         <h2>Jardim dos Visitantes</h2>
-        <p class="jardim-sub">Você chegou! Quem está na página agora ganha uma abelhinha aqui no jardim — cada uma no seu cantinho. Depois é só rolar pra baixo: o escritório da Colmeia está logo ali.</p>
+        <p class="jardim-sub">Você chegou! Sua abelhinha de visitante mora aqui. Role pra baixo: a mudança e o escritório estão logo ali.</p>
         <div id="jardim-contador">1 visitante agora · 12 vagas no jardim</div>
         <div id="jardim-status">jardim conectando…</div>
         <label class="jardim-rotulo" for="jardim-nome-input">Seu nome de visitante</label>
@@ -666,6 +797,54 @@
         <div id="fala-cont">0/30</div>
         <div id="jardim-aviso" role="status"></div>
       </aside>
+
+      <section class="mudanca" aria-label="A mudança: da Colmeia Prime para a Colmeia 2.0">
+        <div class="filme" id="filme-mudanca" aria-hidden="true">
+          <div class="chao"></div>
+          <div class="predio prime">
+            <span class="placa">PRIME</span>
+            <i style="left:12%;top:30%"></i><i style="left:44%;top:30%"></i><i style="left:76%;top:30%"></i>
+            <i style="left:12%;top:54%"></i><i style="left:76%;top:54%"></i>
+            <div class="gelo"></div>
+            <span class="floco">❄</span>
+          </div>
+          <div class="predio dois">
+            <span class="placa">COLMEIA 2.0</span>
+            <i style="left:12%;top:30%"></i><i style="left:44%;top:30%"></i><i style="left:76%;top:30%"></i>
+            <i style="left:12%;top:54%"></i><i style="left:76%;top:54%"></i>
+          </div>
+          <div class="ponte"></div>
+          <span class="ponte-rotulo">a ponte</span>
+          <span class="mesinha" style="left:5%;top:66%"></span>
+          <span class="mesinha" style="left:13%;top:78%"></span>
+          <span class="mesinha" style="left:21%;top:66%"></span>
+          <span class="mesinha" style="left:67%;top:66%"></span>
+          <span class="mesinha" style="left:75%;top:78%"></span>
+          <span class="mesinha" style="left:83%;top:66%"></span>
+          <div class="cofre"><svg viewBox="0 0 40 40" width="40" height="40"><rect x="4" y="4" width="32" height="32" rx="4" fill="#39404d" stroke="#14100a" stroke-width="2"/><rect x="9" y="9" width="22" height="22" rx="3" fill="#2b3038"/><circle cx="20" cy="20" r="7" fill="none" stroke="#c9cdd6" stroke-width="2.4"/><circle cx="20" cy="20" r="1.8" fill="#c9cdd6"/><path d="M20 13.5 V16 M20 24 V26.5 M13.5 20 H16 M24 20 H26.5" stroke="#c9cdd6" stroke-width="1.8"/><circle cx="33" cy="12" r="1.4" fill="#35c759"/></svg></div>
+          <span class="mini-rotulo" style="left:22%;top:84%">🔒 tokens</span>
+          <span class="filme-titulo">A MUDANÇA</span>
+          <div class="filme-abelha v1"><span class="bob"><svg viewBox="0 0 52 62" aria-hidden="true" focusable="false"><ellipse cx="41" cy="22" rx="8" ry="4.5" transform="rotate(-32 41 22)" fill="rgba(235,244,255,0.85)"/><ellipse cx="11" cy="22" rx="8" ry="4.5" transform="rotate(32 11 22)" fill="rgba(235,244,255,0.6)"/><line x1="21" y1="9" x2="16" y2="2" stroke="#141210" stroke-width="2" stroke-linecap="round"/><line x1="31" y1="9" x2="36" y2="2" stroke="#141210" stroke-width="2" stroke-linecap="round"/><circle cx="15.5" cy="2" r="1.8" fill="#ffc400"/><circle cx="36.5" cy="2" r="1.8" fill="#ffc400"/><ellipse cx="26" cy="36" rx="14.5" ry="18" fill="#ffc400"/><path d="M13.5 30 Q26 36.5 38.5 30 L38.5 36 Q26 42.5 13.5 36 Z" fill="#20180a"/><path d="M12.6 26.5 Q26 32 39.4 26.5 L39.2 29.5 Q26 35 12.8 29.5 Z" fill="#ffc400"/><path d="M14.5 41 Q26 47 37.5 41 L37 46.5 Q26 52 15 46.5 Z" fill="#20180a"/><circle cx="26" cy="15" r="8" fill="#241c0d"/><circle cx="23.2" cy="14" r="1.6" fill="#fff6d8"/><circle cx="28.8" cy="14" r="1.6" fill="#fff6d8"/><path d="M23 18.5 Q26 20.5 29 18.5" stroke="#ffc400" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="40" cy="48" r="7" fill="#ffc400" stroke="#14100a" stroke-width="1.6"/><text x="40" y="51.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#14100a" font-family="Chakra Petch, sans-serif">V</text></svg></span></div>
+          <div class="filme-abelha v2"><span class="bob" style="animation-delay:-0.5s"><svg viewBox="0 0 52 62" aria-hidden="true" focusable="false"><ellipse cx="41" cy="22" rx="8" ry="4.5" transform="rotate(-32 41 22)" fill="rgba(235,244,255,0.85)"/><ellipse cx="11" cy="22" rx="8" ry="4.5" transform="rotate(32 11 22)" fill="rgba(235,244,255,0.6)"/><line x1="21" y1="9" x2="16" y2="2" stroke="#141210" stroke-width="2" stroke-linecap="round"/><line x1="31" y1="9" x2="36" y2="2" stroke="#141210" stroke-width="2" stroke-linecap="round"/><circle cx="15.5" cy="2" r="1.8" fill="#3e8ef7"/><circle cx="36.5" cy="2" r="1.8" fill="#3e8ef7"/><ellipse cx="26" cy="36" rx="14.5" ry="18" fill="#ffc400"/><path d="M13.5 30 Q26 36.5 38.5 30 L38.5 36 Q26 42.5 13.5 36 Z" fill="#20180a"/><path d="M12.6 26.5 Q26 32 39.4 26.5 L39.2 29.5 Q26 35 12.8 29.5 Z" fill="#3e8ef7"/><path d="M14.5 41 Q26 47 37.5 41 L37 46.5 Q26 52 15 46.5 Z" fill="#20180a"/><circle cx="26" cy="15" r="8" fill="#241c0d"/><circle cx="23.2" cy="14" r="1.6" fill="#fff6d8"/><circle cx="28.8" cy="14" r="1.6" fill="#fff6d8"/><path d="M23 18.5 Q26 20.5 29 18.5" stroke="#ffc400" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="40" cy="48" r="7" fill="#3e8ef7" stroke="#14100a" stroke-width="1.6"/><text x="40" y="51.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#14100a" font-family="Chakra Petch, sans-serif">T</text></svg></span></div>
+          <div class="filme-abelha v3"><span class="bob" style="animation-delay:-1s"><svg viewBox="0 0 52 62" aria-hidden="true" focusable="false"><ellipse cx="41" cy="22" rx="8" ry="4.5" transform="rotate(-32 41 22)" fill="rgba(235,244,255,0.85)"/><ellipse cx="11" cy="22" rx="8" ry="4.5" transform="rotate(32 11 22)" fill="rgba(235,244,255,0.6)"/><line x1="21" y1="9" x2="16" y2="2" stroke="#141210" stroke-width="2" stroke-linecap="round"/><line x1="31" y1="9" x2="36" y2="2" stroke="#141210" stroke-width="2" stroke-linecap="round"/><circle cx="15.5" cy="2" r="1.8" fill="#7ed957"/><circle cx="36.5" cy="2" r="1.8" fill="#7ed957"/><ellipse cx="26" cy="36" rx="14.5" ry="18" fill="#ffc400"/><path d="M13.5 30 Q26 36.5 38.5 30 L38.5 36 Q26 42.5 13.5 36 Z" fill="#20180a"/><path d="M12.6 26.5 Q26 32 39.4 26.5 L39.2 29.5 Q26 35 12.8 29.5 Z" fill="#7ed957"/><path d="M14.5 41 Q26 47 37.5 41 L37 46.5 Q26 52 15 46.5 Z" fill="#20180a"/><circle cx="26" cy="15" r="8" fill="#241c0d"/><circle cx="23.2" cy="14" r="1.6" fill="#fff6d8"/><circle cx="28.8" cy="14" r="1.6" fill="#fff6d8"/><path d="M23 18.5 Q26 20.5 29 18.5" stroke="#ffc400" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="40" cy="48" r="7" fill="#7ed957" stroke="#14100a" stroke-width="1.6"/><text x="40" y="51.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#14100a" font-family="Chakra Petch, sans-serif">D</text></svg></span></div>
+          <div class="filme-abelha v4"><span class="bob" style="animation-delay:-0.8s"><svg viewBox="0 0 52 62" aria-hidden="true" focusable="false"><ellipse cx="41" cy="22" rx="8" ry="4.5" transform="rotate(-32 41 22)" fill="rgba(235,244,255,0.85)"/><ellipse cx="11" cy="22" rx="8" ry="4.5" transform="rotate(32 11 22)" fill="rgba(235,244,255,0.6)"/><line x1="21" y1="9" x2="16" y2="2" stroke="#141210" stroke-width="2" stroke-linecap="round"/><line x1="31" y1="9" x2="36" y2="2" stroke="#141210" stroke-width="2" stroke-linecap="round"/><circle cx="15.5" cy="2" r="1.8" fill="#f0762a"/><circle cx="36.5" cy="2" r="1.8" fill="#f0762a"/><ellipse cx="26" cy="36" rx="14.5" ry="18" fill="#ffc400"/><path d="M13.5 30 Q26 36.5 38.5 30 L38.5 36 Q26 42.5 13.5 36 Z" fill="#20180a"/><path d="M12.6 26.5 Q26 32 39.4 26.5 L39.2 29.5 Q26 35 12.8 29.5 Z" fill="#f0762a"/><path d="M14.5 41 Q26 47 37.5 41 L37 46.5 Q26 52 15 46.5 Z" fill="#20180a"/><circle cx="26" cy="15" r="8" fill="#241c0d"/><circle cx="23.2" cy="14" r="1.6" fill="#fff6d8"/><circle cx="28.8" cy="14" r="1.6" fill="#fff6d8"/><path d="M23 18.5 Q26 20.5 29 18.5" stroke="#ffc400" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="40" cy="48" r="7" fill="#f0762a" stroke="#14100a" stroke-width="1.6"/><text x="40" y="51.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#14100a" font-family="Chakra Petch, sans-serif">A</text></svg></span></div>
+          <div class="filme-abelha guarda"><span class="bob" style="animation-delay:-0.3s"><svg viewBox="0 0 52 62" aria-hidden="true" focusable="false"><ellipse cx="41" cy="22" rx="8" ry="4.5" transform="rotate(-32 41 22)" fill="rgba(235,244,255,0.85)"/><ellipse cx="11" cy="22" rx="8" ry="4.5" transform="rotate(32 11 22)" fill="rgba(235,244,255,0.6)"/><line x1="21" y1="9" x2="16" y2="2" stroke="#141210" stroke-width="2" stroke-linecap="round"/><line x1="31" y1="9" x2="36" y2="2" stroke="#141210" stroke-width="2" stroke-linecap="round"/><circle cx="15.5" cy="2" r="1.8" fill="#a35cf5"/><circle cx="36.5" cy="2" r="1.8" fill="#a35cf5"/><ellipse cx="26" cy="36" rx="14.5" ry="18" fill="#ffc400"/><path d="M13.5 30 Q26 36.5 38.5 30 L38.5 36 Q26 42.5 13.5 36 Z" fill="#20180a"/><path d="M12.6 26.5 Q26 32 39.4 26.5 L39.2 29.5 Q26 35 12.8 29.5 Z" fill="#a35cf5"/><path d="M14.5 41 Q26 47 37.5 41 L37 46.5 Q26 52 15 46.5 Z" fill="#20180a"/><circle cx="26" cy="15" r="8" fill="#241c0d"/><circle cx="23.2" cy="14" r="1.6" fill="#fff6d8"/><circle cx="28.8" cy="14" r="1.6" fill="#fff6d8"/><path d="M23 18.5 Q26 20.5 29 18.5" stroke="#ffc400" stroke-width="1.4" fill="none" stroke-linecap="round"/><circle cx="40" cy="48" r="7" fill="#a35cf5" stroke="#14100a" stroke-width="1.6"/><text x="40" y="51.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#14100a" font-family="Chakra Petch, sans-serif">N</text></svg></span></div>
+        </div>
+        <div class="duas-colmeias">
+          <div class="colmeia-card prime-card">
+            <h3>Colmeia Prime <span class="selo gelo">❄ congelada</span></h3>
+            <ul>
+              <li>👁 vigilância ligada</li>
+              <li>🔒 guarda dos tokens</li>
+            </ul>
+          </div>
+          <div class="colmeia-card">
+            <h3>Colmeia 2.0 <span class="selo vivo"><span class="rec"></span>operando</span></h3>
+            <div id="dc-resumo">sincronizando com o estado vivo…</div>
+            <div id="dc-salas"></div>
+          </div>
+        </div>
+      </section>
 
       <div class="barra">
         <div class="legenda" id="legenda" aria-label="Legenda dos estados"></div>
@@ -2048,6 +2227,8 @@
       const seloVivoTxt = document.getElementById("selo-vivo-txt");
       function marcarSyncFalhou() {
         if (sincronizadoAoVivo) return;
+        const dcr = document.getElementById("dc-resumo");
+        if (dcr) dcr.textContent = "reconectando…";
         seloVivo.classList.add("retrato");
         seloVivoTxt.textContent = "RETRATO";
         rodapeEstado.firstChild.textContent = "Retrato da operação — os estados reais entram sozinhos quando a sincronização responde. ";
@@ -2081,6 +2262,7 @@
             if (mudou) mostrarEmote(a, 2600);
           });
         });
+        try { atualizarDuasColmeias(dados); } catch (e) {}
         /* legenda com as contagens novas */
         const leg = document.getElementById("legenda");
         if (leg) { leg.innerHTML = ""; renderLegenda(); }
@@ -2089,6 +2271,45 @@
         seloVivoTxt.textContent = "AO VIVO";
         rodapeEstado.firstChild.textContent = "AO VIVO — estados reais dos setores, atualizados a cada poucos minutos. ";
         syncHora.textContent = "Última sincronização às " + horaDe(dados.geradoEm) + ".";
+      }
+      /* painel das duas colmeias: o cartão da 2.0 mostra os estados REAIS
+         que acabaram de chegar do estado-vivo.json — nada inventado */
+      function atualizarDuasColmeias(dados) {
+        const resumo = document.getElementById("dc-resumo");
+        const salasEl = document.getElementById("dc-salas");
+        if (!resumo || !salasEl) return;
+        let total = 0;
+        const cont = {};
+        (dados.salas || []).forEach(function (s) {
+          (s.abelhas || []).forEach(function (b) {
+            total++;
+            if (b.estado) cont[b.estado] = (cont[b.estado] || 0) + 1;
+          });
+        });
+        const partes = Object.keys(cont).map(function (e) { return cont[e] + " " + e.toLowerCase(); });
+        resumo.textContent = total + " abelhinhas no escritório · " + partes.join(" · ") + " · estado das " + horaDe(dados.geradoEm);
+        salasEl.innerHTML = "";
+        (dados.salas || []).forEach(function (s) {
+          const chip = document.createElement("span");
+          chip.className = "dc-chip";
+          const nome = document.createElement("span");
+          nome.textContent = s.nome;
+          chip.appendChild(nome);
+          const pts = document.createElement("span");
+          pts.className = "pontinhos";
+          (s.abelhas || []).forEach(function (b) {
+            const v = ESTADO.vocabulario[b.estado];
+            if (!v) return;
+            const p = document.createElement("span");
+            p.className = "ponto";
+            p.style.background = v.cor;
+            p.style.color = v.cor;
+            p.title = b.nome + " — " + b.estado;
+            pts.appendChild(p);
+          });
+          chip.appendChild(pts);
+          salasEl.appendChild(chip);
+        });
       }
       function sincronizarEstado() {
         if (document.hidden) return;
@@ -2797,6 +3018,22 @@
       } else {
         jardimStatus.textContent = "jardim conectando… (por enquanto, o jardim mostra só você)";
       }
+    </script>
+    <script>
+      /* A página começa no JARDIM (ordem do dono): ao abrir, a pessoa já
+         está no jardim dos visitantes; de lá, sobe ou desce a página
+         livremente, como quiser. Sempre no jardim. */
+      (function () {
+        if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+        function irAoJardim() {
+          if (document.body.classList.contains("modo-live")) return;
+          if (window.location.hash) return;
+          const j = document.getElementById("jardim");
+          if (j) j.scrollIntoView({ block: "start" });
+        }
+        if (document.readyState === "complete") irAoJardim();
+        else window.addEventListener("load", irAoJardim);
+      })();
     </script>
   </body>
 </html>
