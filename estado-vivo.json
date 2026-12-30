@@ -1,5 +1,5 @@
 {
- "geradoEm": "30/12/2026 07:53",
+ "geradoEm": "30/12/2026 08:09",
  "fonte": "estados reais lidos dos arquivos dos setores (regras no atualizador)",
  "salas": [
   {
@@ -17,17 +17,17 @@
    "abelhas": [
     {
      "nome": "Trama",
-     "estado": "Esperando",
-     "tarefa": ""
+     "estado": "Focado",
+     "tarefa": "producao-folga 2026-12-30T07:57-08:07-03:00 (Linha Continua, folga abolida) | estou revisa"
     },
     {
      "nome": "Gêmeos",
-     "estado": "Esperando",
+     "estado": "Focado",
      "tarefa": ""
     },
     {
      "nome": "Arquiteto",
-     "estado": "Esperando",
+     "estado": "Focado",
      "tarefa": ""
     }
    ]
@@ -42,7 +42,7 @@
     },
     {
      "nome": "Atlas",
-     "estado": "Esperando",
+     "estado": "Focado",
      "tarefa": ""
     },
     {
@@ -92,7 +92,7 @@
    "abelhas": [
     {
      "nome": "Ralo",
-     "estado": "Esperando",
+     "estado": "Focado",
      "tarefa": ""
     },
     {
