@@ -1,5 +1,5 @@
 {
- "geradoEm": "30/12/2026 07:03",
+ "geradoEm": "30/12/2026 07:17",
  "fonte": "estados reais lidos dos arquivos dos setores (regras no atualizador)",
  "salas": [
   {
@@ -37,7 +37,7 @@
    "abelhas": [
     {
      "nome": "Arsenal",
-     "estado": "Focado",
+     "estado": "Esperando",
      "tarefa": ""
     },
     {
