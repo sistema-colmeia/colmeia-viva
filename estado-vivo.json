@@ -1,5 +1,5 @@
 {
- "geradoEm": "30/12/2026 00:32",
+ "geradoEm": "30/12/2026 00:47",
  "fonte": "estados reais lidos dos arquivos dos setores (regras no atualizador)",
  "salas": [
   {
@@ -62,7 +62,7 @@
     },
     {
      "nome": "Banco Central",
-     "estado": "Esperando",
+     "estado": "Ocioso",
      "tarefa": ""
     }
    ]
