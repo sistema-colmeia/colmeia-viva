@@ -1,5 +1,5 @@
 {
- "geradoEm": "30/12/2026 11:02",
+ "geradoEm": "30/12/2026 11:17",
  "fonte": "estados reais lidos dos arquivos dos setores (regras no atualizador)",
  "salas": [
   {
@@ -57,7 +57,7 @@
    "abelhas": [
     {
      "nome": "Dólar",
-     "estado": "Esperando",
+     "estado": "Ocioso",
      "tarefa": ""
     },
     {
