@@ -1,5 +1,5 @@
 {
- "geradoEm": "30/12/2026 10:52",
+ "geradoEm": "30/12/2026 11:02",
  "fonte": "estados reais lidos dos arquivos dos setores (regras no atualizador)",
  "salas": [
   {
@@ -18,7 +18,7 @@
     {
      "nome": "Trama",
      "estado": "Focado",
-     "tarefa": "producao-folga 2026-12-30T10:27-03:00 (Linha Continua, folga abolida) | estou revisando o "
+     "tarefa": "producao-folga 2026-12-30T10:57-03:00 (Linha Continua, folga abolida) | estou revisando o "
     },
     {
      "nome": "Gêmeos",
@@ -42,7 +42,7 @@
     },
     {
      "nome": "Atlas",
-     "estado": "Esperando",
+     "estado": "Focado",
      "tarefa": ""
     },
     {
@@ -92,7 +92,7 @@
    "abelhas": [
     {
      "nome": "Ralo",
-     "estado": "Esperando",
+     "estado": "Focado",
      "tarefa": ""
     },
     {
