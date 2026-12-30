@@ -1,5 +1,5 @@
 {
- "geradoEm": "30/12/2026 00:12",
+ "geradoEm": "30/12/2026 00:22",
  "fonte": "estados reais lidos dos arquivos dos setores (regras no atualizador)",
  "salas": [
   {
@@ -97,12 +97,12 @@
     },
     {
      "nome": "Crachá",
-     "estado": "Focado",
+     "estado": "Esperando",
      "tarefa": ""
     },
     {
      "nome": "Corretor do Presidente",
-     "estado": "Focado",
+     "estado": "Esperando",
      "tarefa": ""
     },
     {
